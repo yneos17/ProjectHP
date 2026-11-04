@@ -2,6 +2,7 @@
 #include "PlayerCameraMode.h"
 #include "PlayerCameraTPSMode.h"
 #include "PlayerCameraLockOnMode.h"
+#include "PlayerCameraCollisionSolver.h"
 
 #include "Engine/World.h"
 #include "Engine/GameInstance.h"
@@ -64,6 +65,11 @@ FPlayerCameraResult	FPlayerCameraResult::Lerp( const FPlayerCameraResult& A, con
 }
 
 APlayerCameraModeManager::APlayerCameraModeManager()
+{
+	CollisionSolver = MakeShared<FPlayerCameraCollisionSolver>();
+}
+
+APlayerCameraModeManager::~APlayerCameraModeManager()
 {
 	__noop;
 }
@@ -128,8 +134,6 @@ void APlayerCameraModeManager::ClearPlayerCameraPreset( const EPlayerCameraPrior
 
 void APlayerCameraModeManager::UpdateCamera( float DeltaTime )
 {
-	Super::UpdateCamera( DeltaTime );
-
 	FPlayerCameraUpdateDesc PlayerCameraUpdateDesc;
 	PlayerCameraUpdateDesc.DeltaTime = DeltaTime;
 	PlayerCameraUpdateDesc.ZoomRatio = ZoomRatio;
@@ -144,6 +148,9 @@ void APlayerCameraModeManager::UpdateCamera( float DeltaTime )
 	UpdateCamera_UpdateCameraMode( PlayerCameraUpdateDesc );
 	UpdateCamera_BlendCameraResult( PlayerCameraUpdateDesc );
 
+	CollisionSolver->SolvePlayerCameraCollision( GetWorld(), PlayerCameraResult );
+
+	Super::UpdateCamera( DeltaTime );
 #ifdef MJ_EDITOR
 	DebugDraw_PlayerCameraManager();
 #endif
@@ -156,7 +163,9 @@ void APlayerCameraModeManager::UpdateViewTargetInternal( FTViewTarget& OutVT, fl
 
 	OutVT.POV.Rotation = CameraRotator;
 	OutVT.POV.Location = PlayerCameraResult.CameraLocation + ( CameraBackwardVector * PlayerCameraResult.ZoomDistance ); // MJTODO 충돌처리
+	OutVT.POV.Location = PlayerCameraResult.CameraLocation;
 	OutVT.POV.FOV = PlayerCameraResult.CameraFovDeg;
+
 	OutVT.POV.AspectRatioAxisConstraint = AspectRatio_MaintainYFOV;
 	OutVT.POV.AspectRatio = 1.0f;
 }
