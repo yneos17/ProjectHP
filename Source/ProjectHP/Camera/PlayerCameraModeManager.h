@@ -6,6 +6,7 @@
 #include "PlayerCameraModeManager.generated.h"
 
 class APlayerCameraMode;
+class FPlayerCameraCollisionSolver;
 
 struct FPlayerCameraUpdateDesc
 {
@@ -24,7 +25,7 @@ struct FPlayerCameraInstance
 	bool						IsBlendOutComplete() const;
 
 	UPROPERTY()
-	APlayerCameraMode*			PlayerCameraMode = nullptr;
+	APlayerCameraMode* PlayerCameraMode = nullptr;
 	float						ElapsedTime = 0.0f;
 	bool						isBlendOut = false;
 	float						BlendOutElapsedTime = 0.0;
@@ -49,6 +50,7 @@ class PROJECTHP_API APlayerCameraModeManager : public APlayerCameraManager
 	GENERATED_BODY()
 public:
 	APlayerCameraModeManager();
+	virtual ~APlayerCameraModeManager();
 
 public:
 	static float GetAspectRatio();
@@ -90,6 +92,8 @@ private:
 	float								GoalZoomApplyRatio = 0.0f;
 
 	FRotator							RotationInput;
+
+	TSharedPtr<FPlayerCameraCollisionSolver> CollisionSolver;
 
 #ifdef MJ_EDITOR
 	bool								IsDebugDraw = false;
