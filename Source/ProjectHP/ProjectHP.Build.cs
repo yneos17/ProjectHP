@@ -18,6 +18,9 @@ public class ProjectHP : ModuleRules
             "Engine",
             "InputCore",
             "EnhancedInput",
+            "GameplayTags",
+            "GameplayAbilities",
+            "GameplayTasks",
             "XmlParser",
         });
 

@@ -16,18 +16,18 @@ protected:
 	virtual void BeginPlay() override;
 
 public:
-	virtual void Tick(float DeltaTime) override;
-	virtual void SetupPlayerInputComponent(class UInputComponent* PlayerInputComponent) override;
+	virtual void Tick( float DeltaTime ) override;
+	virtual void SetupPlayerInputComponent( class UInputComponent* PlayerInputComponent ) override;
 
 	UFUNCTION( BlueprintCallable, Category = "Patrol Movement" )
-	void TestMoveForwardAndBack( const float Distance );
+	void TestMoveForwardAndBack( const float Distance ); // MJTODO Test
 
 	UFUNCTION( BlueprintCallable, Category = "Patrol Movement" )
-	void TestMoveCircle( const float Radius );
+	void TestMoveCircle( const float Radius ); // MJTODO Test
 
 protected:
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Patrol Movement")
-	float MoveSpeed = 300.0f;
+	UPROPERTY( EditAnywhere, BlueprintReadWrite, Category = "Patrol Movement" )
+	float MoveSpeed = 300.0f; // MJTODO Test
 
 private:
 	FVector TestMoveStartLocation;

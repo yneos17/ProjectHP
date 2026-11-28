@@ -26,4 +26,19 @@ namespace FMathSub
 
 		return DifferenceAngle + RangeMinimum;
 	}
+
+	FVector GetForwardVector( const FRotator& Rotator )
+	{
+		return UKismetMathLibrary::GetForwardVector( Rotator );
+	}
+
+	FVector GetRightVector( const FRotator& Rotator )
+	{
+		return UKismetMathLibrary::GetRightVector( Rotator );
+	}
+
+	FVector GetUpVector( const FRotator& Rotator )
+	{
+		return UKismetMathLibrary::GetUpVector( Rotator );
+	}
 }

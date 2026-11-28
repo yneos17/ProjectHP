@@ -1,0 +1,39 @@
+﻿#include "Character/AnimNotifyState/AnimNotifyState_GameplayTag.h"
+
+#include "GameFramework/PlayerController.h"
+#include "GameFramework/Pawn.h"
+#include "Components/SkeletalMeshComponent.h"
+#include "Character/PlayerCharacter.h"
+
+UAnimNotifyState_GameplayTag::UAnimNotifyState_GameplayTag()
+{
+	__noop;
+}
+
+void UAnimNotifyState_GameplayTag::NotifyBegin( USkeletalMeshComponent* MeshComp, UAnimSequenceBase* Animation, float TotalDuration, const FAnimNotifyEventReference& EventReference )
+{
+	Super::NotifyBegin( MeshComp, Animation, TotalDuration, EventReference );
+
+	if( MeshComp == nullptr )
+		return;
+
+	APlayerCharacter* OwnerPlayerCharacter = Cast<APlayerCharacter>( MeshComp->GetOwner() );
+	if( OwnerPlayerCharacter == nullptr )
+		return;
+
+	//MJTODO
+}
+
+void UAnimNotifyState_GameplayTag::NotifyEnd( USkeletalMeshComponent* MeshComp, UAnimSequenceBase* Animation, const FAnimNotifyEventReference& EventReference )
+{
+	Super::NotifyEnd( MeshComp, Animation, EventReference );
+
+	if( MeshComp == nullptr )
+		return;
+
+	APlayerCharacter* OwnerPlayerCharacter = Cast<APlayerCharacter>( MeshComp->GetOwner() );
+	if( OwnerPlayerCharacter == nullptr )
+		return;
+
+	//MJTODO
+}

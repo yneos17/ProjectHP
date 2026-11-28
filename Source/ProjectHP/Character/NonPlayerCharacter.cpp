@@ -28,14 +28,14 @@ void ANonPlayerCharacter::BeginPlay()
 	}
 }
 
-void ANonPlayerCharacter::Tick(float DeltaTime)
+void ANonPlayerCharacter::Tick( float DeltaTime )
 {
-	Super::Tick(DeltaTime);
+	Super::Tick( DeltaTime );
 }
 
-void ANonPlayerCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputComponent)
+void ANonPlayerCharacter::SetupPlayerInputComponent( UInputComponent* PlayerInputComponent )
 {
-	Super::SetupPlayerInputComponent(PlayerInputComponent);
+	Super::SetupPlayerInputComponent( PlayerInputComponent );
 }
 
 void ANonPlayerCharacter::TestMoveForwardAndBack( const float Distance )

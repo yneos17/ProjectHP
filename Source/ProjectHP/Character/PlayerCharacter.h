@@ -2,11 +2,16 @@
 
 #include "CoreMinimal.h"
 #include "GameCharacter.h"
+#include "GameplayTagContainer.h"
+#include "GameplayAbilitySpecHandle.h"
 #include "PlayerCharacter.generated.h"
 
 class UTargetActorComponent;
 class UPlayerCameraPreset;
-class UInputAction;
+class UInputMappingContext;
+class UActionAbilitySetDataAsset;
+
+struct FGameplayTag;
 
 UCLASS()
 class PROJECTHP_API APlayerCharacter : public AGameCharacter
@@ -16,37 +21,41 @@ class PROJECTHP_API APlayerCharacter : public AGameCharacter
 public:
 	APlayerCharacter();
 
-public:	
+public:
 	virtual void Tick( float DeltaTime ) override;
 	virtual void SetupPlayerInputComponent( class UInputComponent* PlayerInputComponent ) override;
+	virtual void BeginPlay() override;
+	virtual void PossessedBy( AController* NewController ) override;
+	virtual void UnPossessed() override;
+	virtual void OnRep_PlayerState() override;
 
-	UTargetActorComponent* GetTargetActorComponent() { return TargetComponent; }
-	const UTargetActorComponent* GetTargetActorComponent() const { return TargetComponent; }
+	UTargetActorComponent* GetTargetActorComponent() { return TargetActorComponent; }
+	const UTargetActorComponent* GetTargetActorComponent() const { return TargetActorComponent; }
 
-	void ToggleLockOn();
+	void ToggleLockOn(); // MJTODO Test
 
-	UFUNCTION(BlueprintCallable)
+	UFUNCTION( BlueprintCallable )
 	UPlayerCameraPreset* GetDefaultCameraPreset() const { return DefaultCameraPreset; }
 
-protected:
-	virtual void BeginPlay() override;
+private:
+	void InitializeAbilitySystem();
 
 protected:
 	UPROPERTY( EditDefaultsOnly, BlueprintReadWrite )
 	TObjectPtr<UPlayerCameraPreset> DefaultCameraPreset;
 
 	UPROPERTY( EditDefaultsOnly, BlueprintReadWrite )
-	TObjectPtr<UPlayerCameraPreset> LockOnCameraPreset;
+	TObjectPtr<UPlayerCameraPreset> LockOnCameraPreset; // MJTODO Test
 
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Input")
-	TObjectPtr<UInputAction> IA_Zoom;
+	UPROPERTY( EditDefaultsOnly, BlueprintReadOnly, Category = "Input" )
+	TObjectPtr<const UInputMappingContext> DefaultInputMappingContext;
 
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Input")
-	TObjectPtr<UInputAction> IA_LockOn;
-
-	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components", meta = (AllowPrivateAccess = "true"))
-	TObjectPtr<UTargetActorComponent> TargetComponent;
+	UPROPERTY( EditDefaultsOnly, BlueprintReadOnly, Category = "Ability" )
+	TObjectPtr<const UActionAbilitySetDataAsset> AbilitySet;
 
 private:
-	bool					bTargetLockOn = false;
+	UPROPERTY()
+	TObjectPtr<UTargetActorComponent> TargetActorComponent;
+
+	TArray<FGameplayAbilitySpecHandle> GrantedAbilitySpecHandles;
 };

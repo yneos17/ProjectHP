@@ -1,5 +1,8 @@
 ﻿#include "Character/PlayerCharacterController.h"
 #include "Character/PlayerCharacter.h"
+#include "Character/PlayerInputConfigDataAsset.h"
+#include "Character/HPPlayerState.h"
+#include "PlayerAbilitySystemComponent.h"
 #include "Camera/PlayerCameraModeManager.h"
 #include "GameFramework/Character.h"
 #include "Components/InputComponent.h"
@@ -7,6 +10,7 @@
 #include "CollisionQueryParams.h"
 #include "Engine/OverlapResult.h"
 #include "InputActionValue.h"
+#include "EnhancedInputComponent.h"
 
 APlayerCharacterController::APlayerCharacterController()
 {
@@ -20,51 +24,184 @@ void APlayerCharacterController::BeginPlay()
 
 void APlayerCharacterController::SetupInputComponent()
 {
-    Super::SetupInputComponent();
+	Super::SetupInputComponent();
+
+	UEnhancedInputComponent* EnhancedInputComponent = Cast<UEnhancedInputComponent>( InputComponent );
+
+	if( InputConfig )
+	{
+		for( const FInputActionTagMapping& Mapping : InputConfig->AbilityInputMappings )
+		{
+			EnhancedInputComponent->BindAction( Mapping.InputAction, ETriggerEvent::Started, this, &APlayerCharacterController::HandlePressedAbilityInput, Mapping.InputTag );
+		}
+
+		for( const FInputActionTagMapping& Mapping : InputConfig->NativeInputMappings )
+		{
+			if( Mapping.InputTag == TAG_Input_Native_Move )
+			{
+				EnhancedInputComponent->BindAction( Mapping.InputAction, ETriggerEvent::Triggered, this, &APlayerCharacterController::HandleMoveInput );
+			}
+			else if( Mapping.InputTag == TAG_Input_Native_Jump )
+			{
+				//MJTODO Action으로 옮기기
+				EnhancedInputComponent->BindAction( Mapping.InputAction, ETriggerEvent::Started, this, &APlayerCharacterController::HandleJumpStart );
+				EnhancedInputComponent->BindAction( Mapping.InputAction, ETriggerEvent::Completed, this, &APlayerCharacterController::HandleJumpStop );
+			}
+			else if( Mapping.InputTag == TAG_Input_Native_CameraRotate )
+			{
+				EnhancedInputComponent->BindAction( Mapping.InputAction, ETriggerEvent::Triggered, this, &APlayerCharacterController::HandleCameraRotateInput );
+			}
+			else if( Mapping.InputTag == TAG_Input_Native_CameraZoom )
+			{
+				EnhancedInputComponent->BindAction( Mapping.InputAction, ETriggerEvent::Triggered, this, &APlayerCharacterController::HandleCameraZoomInput );
+			}
+			//else if( Mapping.InputTag == TAG_Input_Native_CameraLockOn )
+			//{
+			//    EnhancedInputComponent->BindAction( Mapping.InputAction, ETriggerEvent::Triggered, this, &APlayerCharacterController::HandleAbilityInputReleased, Mapping.InputTag );
+			//}
+		}
+	}
 }
 
 void APlayerCharacterController::OnPossess( APawn* InPawn )
 {
-    Super::OnPossess( InPawn );
-    ApplyCharacterDefaultCameraPreset( InPawn );
+	Super::OnPossess( InPawn );
+	ApplyCharacterDefaultCameraPreset( InPawn );
 }
 
 void APlayerCharacterController::SetPawn( APawn* InPawn )
 {
-    Super::SetPawn( InPawn );
-    ApplyCharacterDefaultCameraPreset( InPawn );
+	Super::SetPawn( InPawn );
+	ApplyCharacterDefaultCameraPreset( InPawn );
+}
+
+void APlayerCharacterController::PostProcessInput( const float DeltaTime, const bool bGamePaused )
+{
+	if( UPlayerAbilitySystemComponent* PlayerAbilitySystemComponent = GetPlayerAbilitySystemComponent() )
+		PlayerAbilitySystemComponent->ProcessAbilityInput( bGamePaused );
+
+	Super::PostProcessInput( DeltaTime, bGamePaused );
+}
+
+UPlayerAbilitySystemComponent* APlayerCharacterController::GetPlayerAbilitySystemComponent() const
+{
+	const AHPPlayerState* HPPlayerState = GetPlayerState<AHPPlayerState>();
+	return HPPlayerState ? HPPlayerState->GetPlayerAbilitySystemComponent() : nullptr;
+}
+
+void APlayerCharacterController::HandlePressedAbilityInput( FGameplayTag InputTag )
+{
+	if( UPlayerAbilitySystemComponent* PlayerAbilitySystemComponent = GetPlayerAbilitySystemComponent() )
+		PlayerAbilitySystemComponent->PressedAbilityInputTag( InputTag );
 }
 
 void APlayerCharacterController::UpdateRotation( float DeltaTime )
 {
-    if( APlayerCameraModeManager* PlayerCameraModeManager = Cast<APlayerCameraModeManager>( PlayerCameraManager ) )
-    {
-        PlayerCameraModeManager->ApplyDeltaRotation( RotationInput );
-        ControlRotation = PlayerCameraModeManager->GetCameraRotation();
-    }
+	if( APlayerCameraModeManager* PlayerCameraModeManager = Cast<APlayerCameraModeManager>( PlayerCameraManager ) )
+	{
+		PlayerCameraModeManager->ApplyDeltaRotation( RotationInput );
+		ControlRotation = PlayerCameraModeManager->GetCameraRotation();
+	}
 
-    Super::UpdateRotation( DeltaTime );
+	Super::UpdateRotation( DeltaTime );
 }
 
-void APlayerCharacterController::OnMouseWheel( const FInputActionValue& Value )
+void APlayerCharacterController::HandleMoveInput( const FInputActionValue& Value )
 {
-    APlayerCameraModeManager* PlayerCameraModeManager = Cast<APlayerCameraModeManager>( PlayerCameraManager );
-    if( PlayerCameraModeManager == nullptr )
-        return;
+	ACharacter* MyCharacter = GetCharacter();
+	if( MyCharacter == nullptr )
+		return;
 
-    const float WheelDelta = Value.Get<float>();
-    PlayerCameraModeManager->ApplyZoom( WheelDelta );
+	const UPlayerAbilitySystemComponent* AbilitySystemComponent = GetPlayerAbilitySystemComponent();
+	if( AbilitySystemComponent && AbilitySystemComponent->HasMatchingGameplayTag( TAG_State_MoveBlock ) )
+		return;
+
+	const FVector2D MoveValue = Value.Get<FVector2D>();
+	const FRotator ControlRotator = GetControlRotation();
+	const FVector ForwardVector = FMathSub::GetForwardVector( FRotator( 0.0f, ControlRotator.Yaw, ControlRotator.Roll ) );
+	const FVector RightVector = FMathSub::GetRightVector( FRotator( 0.0f, ControlRotator.Yaw, 0.0f ) );
+
+	MyCharacter->AddMovementInput( ForwardVector, MoveValue.Y );
+	MyCharacter->AddMovementInput( RightVector, MoveValue.X );
+}
+
+void APlayerCharacterController::HandleJumpStart( const FInputActionValue& Value )
+{
+	ACharacter* MyCharacter = GetCharacter();
+	if( MyCharacter == nullptr )
+		return;
+
+	const UPlayerAbilitySystemComponent* AbilitySystemComponent = GetPlayerAbilitySystemComponent();
+	if( AbilitySystemComponent && AbilitySystemComponent->HasMatchingGameplayTag( TAG_State_MoveBlock ) )
+		return;
+
+	MyCharacter->Jump();
+}
+
+void APlayerCharacterController::HandleJumpStop( const FInputActionValue& Value )
+{
+	ACharacter* MyCharacter = GetCharacter();
+	if( MyCharacter == nullptr )
+		return;
+
+	const UPlayerAbilitySystemComponent* AbilitySystemComponent = GetPlayerAbilitySystemComponent();
+	if( AbilitySystemComponent && AbilitySystemComponent->HasMatchingGameplayTag( TAG_State_MoveBlock ) )
+		return;
+
+	MyCharacter->StopJumping();
+}
+
+void APlayerCharacterController::HandleCameraRotateInput( const FInputActionValue& Value )
+{
+	ACharacter* MyCharacter = GetCharacter();
+	if( MyCharacter == nullptr )
+		return;
+
+	const FVector2D RotateValue = Value.Get<FVector2D>();
+
+	MyCharacter->AddControllerYawInput( RotateValue.X );
+	MyCharacter->AddControllerPitchInput( -RotateValue.Y );
+}
+
+void APlayerCharacterController::HandleCameraZoomInput( const FInputActionValue& Value )
+{
+	APlayerCameraModeManager* PlayerCameraModeManager = Cast<APlayerCameraModeManager>( PlayerCameraManager );
+	if( PlayerCameraModeManager == nullptr )
+		return;
+
+	const float WheelDelta = Value.Get<float>();
+	PlayerCameraModeManager->ApplyZoom( WheelDelta );
 }
 
 void APlayerCharacterController::ApplyCharacterDefaultCameraPreset( APawn* InPawn )
 {
-    APlayerCameraModeManager* PlayerCameraModeManager = Cast<APlayerCameraModeManager>( PlayerCameraManager );
-    if( PlayerCameraModeManager == nullptr )
-        return;
+	APlayerCameraModeManager* PlayerCameraModeManager = Cast<APlayerCameraModeManager>( PlayerCameraManager );
+	if( PlayerCameraModeManager == nullptr )
+		return;
 
-    APlayerCharacter* PlayerCharacter = Cast<APlayerCharacter>( InPawn );
-    if( PlayerCharacter == nullptr )
-        return;
+	APlayerCharacter* PlayerCharacter = Cast<APlayerCharacter>( InPawn );
+	if( PlayerCharacter == nullptr )
+		return;
 
-    PlayerCameraModeManager->SetPlayerCameraPreset( EPlayerCameraPriority::CharacterDefault, PlayerCharacter->GetDefaultCameraPreset(), FObjectKey( InPawn ) );
+	PlayerCameraModeManager->SetPlayerCameraPreset( EPlayerCameraPriority::CharacterDefault, PlayerCharacter->GetDefaultCameraPreset(), FObjectKey( InPawn ) );
 }
+
+//void APlayerCharacterController::ToggleLockOn()
+//{
+//    APlayerCameraModeManager* PlayerCameraModeManager = Cast<APlayerCameraModeManager>( PlayerCameraManager );
+//    if( PlayerCameraModeManager == nullptr )
+//        return;
+//
+//    bTargetLockOn = !bTargetLockOn;
+//
+//    if( bTargetLockOn )
+//    {
+//        TSortedArray<FObjectKey> TargetActorKeyList;
+//        TargetActorKeyList.Push( TargetComponent->GetTargetActorKey() );
+//        PlayerCameraModeManager->SetPlayerCameraPreset( EPlayerCameraPriority::System, LockOnCameraPreset, FObjectKey( this ), TargetActorKeyList );
+//    }
+//    else
+//    {
+//        PlayerCameraModeManager->ClearPlayerCameraPreset( EPlayerCameraPriority::System );
+//    }
+//}
