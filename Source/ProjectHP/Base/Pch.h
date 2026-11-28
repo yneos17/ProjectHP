@@ -10,6 +10,7 @@
 #include "XmlUtil.h"
 #include "FMathSub.h"
 #include "DebugUtil.h"
+#include "NativeInputTag.h"
 
 #include "XmlNode.h"
 #include "XmlFile.h"

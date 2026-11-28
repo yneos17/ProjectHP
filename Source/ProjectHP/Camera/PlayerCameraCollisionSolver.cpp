@@ -32,4 +32,7 @@ void FPlayerCameraCollisionSolver::SolvePlayerCameraCollision( UWorld* World, FP
 		InOutCameraResult.CameraLocation = HitResult.Location;
 	else
 		InOutCameraResult.CameraLocation = EndTrace;
+
+	// MJTODO : Overlap된 Actor 투명처리, AActor에 PhysicsData를 조회하여, CameraCollide가 False인 경우 충돌 무시(단, Overlap된 경우에는 충돌로 처리)
+	// AActor 기본값 Collide로 두고, 여기서 Overlap이 아닌 경우 Ignore로 처리
 }

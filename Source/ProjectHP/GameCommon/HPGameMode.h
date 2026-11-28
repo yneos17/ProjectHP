@@ -2,13 +2,13 @@
 
 #include "CoreMinimal.h"
 #include "GameFramework/GameMode.h"
-#include "GameModeInternal.generated.h"
+#include "HPGameMode.generated.h"
 
 UCLASS()
-class PROJECTHP_API AGameModeInternal : public AGameMode
+class PROJECTHP_API AHPGameMode : public AGameMode
 {
 	GENERATED_BODY()
 	
 public:
-	AGameModeInternal();
+	AHPGameMode();
 };

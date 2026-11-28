@@ -13,12 +13,6 @@ public:
     virtual void BeginPlay() override;
 
     UFUNCTION(Exec)
-    void Create( const FString& CategoryName, const FString& Key, const int32 Count = 1 );
-
-    UFUNCTION(Exec)
-    void Reload( const FString& CategoryName );
-
-    UFUNCTION(Exec)
     void DebugDraw( const FString& CategoryName );
 
 private:

@@ -5,6 +5,8 @@
 #include "PlayerCharacterController.generated.h"
 
 struct FInputActionValue;
+class UPlayerInputConfigDataAsset;
+class UPlayerAbilitySystemComponent;
 
 UCLASS()
 class PROJECTHP_API APlayerCharacterController : public APlayerController
@@ -18,11 +20,24 @@ public:
 
 	virtual void OnPossess( APawn* InPawn ) override;
 	virtual void SetPawn( APawn* InPawn ) override;
+	virtual void PostProcessInput( const float DeltaTime, const bool bGamePaused ) override;
 
 	virtual void UpdateRotation( float DeltaTime ) override;
 
-	void OnMouseWheel( const FInputActionValue& Value );
+	UPlayerAbilitySystemComponent* GetPlayerAbilitySystemComponent() const;
+
+	void HandleMoveInput( const FInputActionValue& Value );
+	void HandleJumpStart( const FInputActionValue& Value );
+	void HandleJumpStop( const FInputActionValue& Value );
+	void HandleCameraRotateInput( const FInputActionValue& Value );
+	void HandleCameraZoomInput( const FInputActionValue& Value );
+
+	void HandlePressedAbilityInput( FGameplayTag InputTag );
 
 private:
 	void ApplyCharacterDefaultCameraPreset( APawn* InPawn );
+
+private:
+	UPROPERTY( EditDefaultsOnly, Category = "Input" )
+	TObjectPtr<const UPlayerInputConfigDataAsset> InputConfig;
 };
