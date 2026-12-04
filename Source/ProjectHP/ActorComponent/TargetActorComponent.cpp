@@ -14,7 +14,7 @@ UTargetActorComponent::UTargetActorComponent()
 	TargetSearchType = ETargetSearchType::Defualt;
 
 	PrimaryComponentTick.bCanEverTick = true;
-	PrimaryComponentTick.bStartWithTickEnabled = false;
+	PrimaryComponentTick.bStartWithTickEnabled = true;
 }
 
 void UTargetActorComponent::BeginPlay()

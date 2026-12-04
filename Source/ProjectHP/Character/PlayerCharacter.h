@@ -3,13 +3,17 @@
 #include "CoreMinimal.h"
 #include "GameCharacter.h"
 #include "GameplayTagContainer.h"
-#include "GameplayAbilitySpecHandle.h"
 #include "PlayerCharacter.generated.h"
 
-class UTargetActorComponent;
 class UPlayerCameraPreset;
 class UInputMappingContext;
 class UActionAbilitySetDataAsset;
+class UCharacterEquipmentInfoDataAsset;
+
+class UTargetActorComponent;
+class UPlayerAbilitySystemComponent;
+class UCharacterAttributeSet;
+class UEquipmentActorComponent;
 
 struct FGameplayTag;
 
@@ -29,16 +33,21 @@ public:
 	virtual void UnPossessed() override;
 	virtual void OnRep_PlayerState() override;
 
+	UPlayerAbilitySystemComponent* GetPlayerAbilitySystemComponent() const { return PlayerAbilitySystemComponent; }
+	const UCharacterAttributeSet* GetCharacterAttributeSet() const { return CharacterAttributeSet; }
+
 	UTargetActorComponent* GetTargetActorComponent() { return TargetActorComponent; }
 	const UTargetActorComponent* GetTargetActorComponent() const { return TargetActorComponent; }
+
+	UEquipmentActorComponent* GetEquipmentActorComponent() { return EquipmentActorComponent; }
+	const UEquipmentActorComponent* GetEquipmentActorComponent() const { return EquipmentActorComponent; }
+
+	const UCharacterEquipmentInfoDataAsset* GetCharacterEquipmentInfo() const { return CharacterEquipmentInfo; }
 
 	void ToggleLockOn(); // MJTODO Test
 
 	UFUNCTION( BlueprintCallable )
 	UPlayerCameraPreset* GetDefaultCameraPreset() const { return DefaultCameraPreset; }
-
-private:
-	void InitializeAbilitySystem();
 
 protected:
 	UPROPERTY( EditDefaultsOnly, BlueprintReadWrite )
@@ -53,9 +62,19 @@ protected:
 	UPROPERTY( EditDefaultsOnly, BlueprintReadOnly, Category = "Ability" )
 	TObjectPtr<const UActionAbilitySetDataAsset> AbilitySet;
 
+	UPROPERTY( EditDefaultsOnly )
+	TObjectPtr<const UCharacterEquipmentInfoDataAsset> CharacterEquipmentInfo;
+
 private:
+	UPROPERTY()
+	TObjectPtr<UPlayerAbilitySystemComponent> PlayerAbilitySystemComponent;
+
 	UPROPERTY()
 	TObjectPtr<UTargetActorComponent> TargetActorComponent;
 
-	TArray<FGameplayAbilitySpecHandle> GrantedAbilitySpecHandles;
+	UPROPERTY()
+	TObjectPtr<UCharacterAttributeSet> CharacterAttributeSet;
+
+	UPROPERTY()
+	TObjectPtr<UEquipmentActorComponent> EquipmentActorComponent;
 };

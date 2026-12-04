@@ -12,7 +12,7 @@ enum class ETargetSearchType : uint8
 	Count,
 };
 
-UCLASS( meta = ( BlueprintSpawnableComponent ) )
+UCLASS()
 class PROJECTHP_API UTargetActorComponent : public UActorComponent
 {
 	GENERATED_BODY()

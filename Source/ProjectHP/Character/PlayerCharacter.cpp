@@ -15,20 +15,21 @@
 #include "Camera/PlayerCameraModeManager.h"
 #include "Character/PlayerCharacterController.h"
 #include "Character/PlayerInputConfigDataAsset.h"
-#include "Character/HPPlayerState.h"
 #include "ActorComponent/TargetActorComponent.h"
+#include "ActorComponent/EquipmentActorComponent.h"
 #include "ActorComponent/PlayerAbilitySystemComponent.h"
+#include "Character/CharacterAttributeSet.h"
 
 APlayerCharacter::APlayerCharacter()
 {
 	PrimaryActorTick.bCanEverTick = true;
 
+	PlayerAbilitySystemComponent = CreateDefaultSubobject<UPlayerAbilitySystemComponent>( TEXT( "PlayerAbilitySystemComponent" ) );
+
 	TargetActorComponent = CreateDefaultSubobject<UTargetActorComponent>( TEXT( "TargetActorComponent" ) );
-	if( TargetActorComponent )
-	{
-		TargetActorComponent->PrimaryComponentTick.bCanEverTick = true;
-		TargetActorComponent->PrimaryComponentTick.bStartWithTickEnabled = true;
-	}
+
+	CharacterAttributeSet = CreateDefaultSubobject<UCharacterAttributeSet>( TEXT( "CharacterAttributeSet" ) );
+	EquipmentActorComponent = CreateDefaultSubobject<UEquipmentActorComponent>( TEXT( "EquipmentActorComponent" ) );
 }
 
 void APlayerCharacter::Tick(float DeltaTime)
@@ -44,6 +45,8 @@ void APlayerCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputCom
 void APlayerCharacter::BeginPlay()
 {
 	Super::BeginPlay();
+
+	PlayerAbilitySystemComponent->RegisterAbilitySet( AbilitySet );
 
 	APlayerController* PlayerController = Cast<APlayerController>( GetController() );
 	if( PlayerController == nullptr )
@@ -65,31 +68,19 @@ void APlayerCharacter::PossessedBy( AController* NewController )
 {
 	Super::PossessedBy( NewController );
 
-	InitializeAbilitySystem();
-
-	if( AHPPlayerState* HPPlayerState = GetPlayerState<AHPPlayerState>() )
-		GrantedAbilitySpecHandles = HPPlayerState->GetPlayerAbilitySystemComponent()->RegisterAbilitySet( AbilitySet );
+	PlayerAbilitySystemComponent->RefreshAbilityActorInfo();
 }
 
 void APlayerCharacter::UnPossessed()
 {
-	if( AHPPlayerState* HPPlayerState = GetPlayerState<AHPPlayerState>() )
-		HPPlayerState->GetPlayerAbilitySystemComponent()->RemoveAbilitiyList( GrantedAbilitySpecHandles );
-
-	GrantedAbilitySpecHandles.Reset();
-
 	Super::UnPossessed();
+
+	PlayerAbilitySystemComponent->RefreshAbilityActorInfo();
 }
 
 void APlayerCharacter::OnRep_PlayerState()
 {
 	Super::OnRep_PlayerState();
 
-	InitializeAbilitySystem();
-}
-
-void APlayerCharacter::InitializeAbilitySystem()
-{
-	if( AHPPlayerState* HPPlayerState = GetPlayerState<AHPPlayerState>() )
-		HPPlayerState->GetPlayerAbilitySystemComponent()->InitAbilityActorInfo( HPPlayerState, this );
+	PlayerAbilitySystemComponent->RefreshAbilityActorInfo();
 }
