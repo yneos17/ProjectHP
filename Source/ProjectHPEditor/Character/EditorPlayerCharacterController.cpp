@@ -1,7 +1,7 @@
-﻿#include "Editor/EditorPlayerCharacterController.h"
+﻿#include "EditorPlayerCharacterController.h"
 #include "GameFramework/PlayerController.h"
 #include "GameFramework/Pawn.h"
-#include "Camera/PlayerCameraModeManager.h"
+#include "ProjectHP/Camera/PlayerCameraModeManager.h"
 #include "Engine/HitResult.h"
 #include "CollisionQueryParams.h"
 

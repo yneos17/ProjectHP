@@ -1,7 +1,6 @@
 ﻿#include "Character/PlayerCharacterController.h"
 #include "Character/PlayerCharacter.h"
 #include "Character/PlayerInputConfigDataAsset.h"
-#include "Character/HPPlayerState.h"
 #include "PlayerAbilitySystemComponent.h"
 #include "Camera/PlayerCameraModeManager.h"
 #include "GameFramework/Character.h"
@@ -85,8 +84,8 @@ void APlayerCharacterController::PostProcessInput( const float DeltaTime, const 
 
 UPlayerAbilitySystemComponent* APlayerCharacterController::GetPlayerAbilitySystemComponent() const
 {
-	const AHPPlayerState* HPPlayerState = GetPlayerState<AHPPlayerState>();
-	return HPPlayerState ? HPPlayerState->GetPlayerAbilitySystemComponent() : nullptr;
+	const APlayerCharacter* PlayerCharacter = GetPawn<APlayerCharacter>();
+	return PlayerCharacter != nullptr ? PlayerCharacter->GetPlayerAbilitySystemComponent() : nullptr;
 }
 
 void APlayerCharacterController::HandlePressedAbilityInput( FGameplayTag InputTag )

@@ -13,6 +13,11 @@
 				"DeveloperSettings",
 				"GameplayAbilities"
 			]
+		},
+		{
+			"Name": "ProjectHPEditor",
+			"Type": "Editor",
+			"LoadingPhase": "Default"
 		}
 	],
 	"Plugins": [
