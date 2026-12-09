@@ -3,7 +3,7 @@
 #include "CoreMinimal.h"
 #include "Engine/DataAsset.h"
 #include "GameplayTagContainer.h"
-#include "PlayerInputConfigDataAsset.generated.h"
+#include "InputConfigDataAsset.generated.h"
 
 class UInputAction;
 
@@ -20,14 +20,11 @@ struct FInputActionTagMapping
 };
 
 UCLASS()
-class PROJECTHP_API UPlayerInputConfigDataAsset : public UDataAsset
+class PROJECTHP_API UInputConfigDataAsset : public UDataAsset
 {
 	GENERATED_BODY()
-	
+
 public:
     UPROPERTY(EditDefaultsOnly)
-    TArray<FInputActionTagMapping> AbilityInputMappings;
-
-    UPROPERTY(EditDefaultsOnly)
-    TArray<FInputActionTagMapping> NativeInputMappings;
+    TArray<FInputActionTagMapping> InputMappingList;
 };

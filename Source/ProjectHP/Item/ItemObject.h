@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 
 #include "CoreMinimal.h"
 #include "UObject/Object.h"
@@ -20,12 +20,12 @@ public:
 	const UItemDataAsset* GetItemDataAsset() const { return ItemDataAsset; }
 
 	UFUNCTION( BlueprintPure, Category = "Item" )
-	uint64 GetStackCount() const { return StackCount; }
+	int64 GetStackCount() const { return StackCount; }
 
 private:
 	UPROPERTY()
 	TObjectPtr<const UItemDataAsset> ItemDataAsset;
 
 	UPROPERTY()
-	uint64 StackCount = 0;
+	int64 StackCount = 0;
 };

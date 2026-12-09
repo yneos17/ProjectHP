@@ -11,7 +11,7 @@
 #include "GameFramework/PlayerController.h"
 #include "GameFramework/Pawn.h"
 
-#ifdef MJ_EDITOR
+#if WITH_EDITOR
 #include "DrawDebugHelpers.h"
 #endif
 
@@ -151,7 +151,7 @@ void APlayerCameraModeManager::UpdateCamera( float DeltaTime )
 	CollisionSolver->SolvePlayerCameraCollision( GetWorld(), PlayerCameraResult );
 
 	Super::UpdateCamera( DeltaTime );
-#ifdef MJ_EDITOR
+#if WITH_EDITOR
 	DebugDraw_PlayerCameraManager();
 #endif
 }
@@ -316,7 +316,7 @@ float APlayerCameraModeManager::GetAspectRatio()
 	return  ViewportSize.X / ViewportSize.Y;
 }
 
-#ifdef MJ_EDITOR
+#if WITH_EDITOR
 void APlayerCameraModeManager::ToggleDebugDrawSwitch()
 {
 	IsDebugDraw = !IsDebugDraw;

@@ -7,6 +7,7 @@
 
 class UPlayerCameraPreset;
 class UInputMappingContext;
+class UInputConfigDataAsset;
 class UActionAbilitySetDataAsset;
 class UCharacterEquipmentInfoDataAsset;
 
@@ -57,13 +58,19 @@ protected:
 	TObjectPtr<UPlayerCameraPreset> LockOnCameraPreset; // MJTODO Test
 
 	UPROPERTY( EditDefaultsOnly, BlueprintReadOnly, Category = "Input" )
-	TObjectPtr<const UInputMappingContext> DefaultInputMappingContext;
+	TObjectPtr<const UInputMappingContext> InputMappingContext;
+
+	UPROPERTY( EditDefaultsOnly, Category = "Input" )
+	TObjectPtr<const UInputConfigDataAsset> InputConfig;
 
 	UPROPERTY( EditDefaultsOnly, BlueprintReadOnly, Category = "Ability" )
 	TObjectPtr<const UActionAbilitySetDataAsset> AbilitySet;
 
 	UPROPERTY( EditDefaultsOnly )
 	TObjectPtr<const UCharacterEquipmentInfoDataAsset> CharacterEquipmentInfo;
+
+private:
+	void HandlePressedAbilityInput( FGameplayTag InputTag );
 
 private:
 	UPROPERTY()

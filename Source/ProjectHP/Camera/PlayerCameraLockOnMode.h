@@ -59,7 +59,7 @@ public:
 	virtual FPlayerCameraResult GetPlayerCameraModeResult() const override;
 	void Initialize( const FPlayerCameraPresetInfo& InPlayerCameraPresetInfo, const FPlayerCameraResult& PrevPlayerCameraResult );
 
-#ifdef MJ_EDITOR
+#if WITH_EDITOR
 	virtual void DebugDraw_PlayerCameraMode() override;
 #endif
 

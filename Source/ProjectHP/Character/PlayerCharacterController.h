@@ -6,7 +6,8 @@
 #include "PlayerCharacterController.generated.h"
 
 struct FInputActionValue;
-class UPlayerInputConfigDataAsset;
+class UInputConfigDataAsset;
+class UInputMappingContext;
 class UPlayerAbilitySystemComponent;
 
 UCLASS()
@@ -33,12 +34,19 @@ public:
 	void HandleCameraRotateInput( const FInputActionValue& Value );
 	void HandleCameraZoomInput( const FInputActionValue& Value );
 
-	void HandlePressedAbilityInput( FGameplayTag InputTag );
+protected:
+	const UInputConfigDataAsset* GetCommonInputConfig() const { return CommonInputConfig; }
 
 private:
 	void ApplyCharacterDefaultCameraPreset( APawn* InPawn );
 
 private:
 	UPROPERTY( EditDefaultsOnly, Category = "Input" )
-	TObjectPtr<const UPlayerInputConfigDataAsset> InputConfig;
+	TObjectPtr<const UInputMappingContext> CommonInputMappingContext;
+
+	UPROPERTY( EditDefaultsOnly, Category = "Input" )
+	TObjectPtr<const UInputConfigDataAsset> CommonInputConfig;
+
+	UPROPERTY( EditDefaultsOnly )
+	TObjectPtr<const UInputMappingContext> CombinationInputMappingContext;
 };

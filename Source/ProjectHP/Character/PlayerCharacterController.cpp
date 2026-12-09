@@ -1,6 +1,6 @@
 ﻿#include "Character/PlayerCharacterController.h"
 #include "Character/PlayerCharacter.h"
-#include "Character/PlayerInputConfigDataAsset.h"
+#include "Character/InputConfigDataAsset.h"
 #include "PlayerAbilitySystemComponent.h"
 #include "Camera/PlayerCameraModeManager.h"
 #include "GameFramework/Character.h"
@@ -10,6 +10,8 @@
 #include "Engine/OverlapResult.h"
 #include "InputActionValue.h"
 #include "EnhancedInputComponent.h"
+#include "EnhancedInputSubsystems.h"
+#include "Engine/LocalPlayer.h"
 
 APlayerCharacterController::APlayerCharacterController()
 {
@@ -19,6 +21,20 @@ APlayerCharacterController::APlayerCharacterController()
 void APlayerCharacterController::BeginPlay()
 {
 	Super::BeginPlay();
+
+	ULocalPlayer* MyLocalPlayer = GetLocalPlayer();
+	if( MyLocalPlayer == nullptr )
+		return;
+
+	UEnhancedInputLocalPlayerSubsystem* InputSubsystem = MyLocalPlayer->GetSubsystem<UEnhancedInputLocalPlayerSubsystem>();
+	if( InputSubsystem == nullptr )
+		return;
+
+	MJ_ASSERT_DEV( "김민진", CommonInputMappingContext != nullptr, "CommonInputMappingContext가 nullptr입니다." );
+	InputSubsystem->AddMappingContext( CommonInputMappingContext, UGlobalVariable::Get()->Input_DefaultMappingContextPriority );
+
+	MJ_ASSERT_DEV( "김민진", CombinationInputMappingContext != nullptr, "CombinationInputMappingContext가 nullptr입니다." );
+	InputSubsystem->AddMappingContext( CombinationInputMappingContext, UGlobalVariable::Get()->Input_CombinationMappingContextPriority );
 }
 
 void APlayerCharacterController::SetupInputComponent()
@@ -27,14 +43,9 @@ void APlayerCharacterController::SetupInputComponent()
 
 	UEnhancedInputComponent* EnhancedInputComponent = Cast<UEnhancedInputComponent>( InputComponent );
 
-	if( InputConfig )
+	if( CommonInputConfig )
 	{
-		for( const FInputActionTagMapping& Mapping : InputConfig->AbilityInputMappings )
-		{
-			EnhancedInputComponent->BindAction( Mapping.InputAction, ETriggerEvent::Started, this, &APlayerCharacterController::HandlePressedAbilityInput, Mapping.InputTag );
-		}
-
-		for( const FInputActionTagMapping& Mapping : InputConfig->NativeInputMappings )
+		for( const FInputActionTagMapping& Mapping : CommonInputConfig->InputMappingList )
 		{
 			if( Mapping.InputTag == TAG_Input_Native_Move )
 			{
@@ -86,12 +97,6 @@ UPlayerAbilitySystemComponent* APlayerCharacterController::GetPlayerAbilitySyste
 {
 	const APlayerCharacter* PlayerCharacter = GetPawn<APlayerCharacter>();
 	return PlayerCharacter != nullptr ? PlayerCharacter->GetPlayerAbilitySystemComponent() : nullptr;
-}
-
-void APlayerCharacterController::HandlePressedAbilityInput( FGameplayTag InputTag )
-{
-	if( UPlayerAbilitySystemComponent* PlayerAbilitySystemComponent = GetPlayerAbilitySystemComponent() )
-		PlayerAbilitySystemComponent->PressedAbilityInputTag( InputTag );
 }
 
 void APlayerCharacterController::UpdateRotation( float DeltaTime )

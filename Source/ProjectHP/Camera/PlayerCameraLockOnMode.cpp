@@ -3,7 +3,7 @@
 #include "Character/PlayerCharacter.h"
 #include "ActorComponent/TargetActorComponent.h"
 
-#ifdef MJ_EDITOR
+#if WITH_EDITOR
 #include "DrawDebugHelpers.h"
 #endif
 
@@ -226,7 +226,7 @@ float APlayerCameraLockOnMode::UpdateCameraMode_GetNeedMinCameraDistancePerPoint
 	return FMath::Max( DistanceC - ProjectedLength, 0.0f );
 }
 
-#ifdef MJ_EDITOR
+#if WITH_EDITOR
 void APlayerCameraLockOnMode::DebugDraw_PlayerCameraMode()
 {
 	const UWorld* World = GetWorld();
