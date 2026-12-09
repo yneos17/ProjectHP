@@ -8,7 +8,7 @@ bool UItemObject::UseItemObject( APlayerCharacter* PlayerCharacter )
 	if( PlayerCharacter == nullptr )
 		return false;
 
-	if( ItemDataAsset == nullptr || StackCount == 0 )
+	if( ItemDataAsset == nullptr || StackCount <= 0 )
 		return false;
 
 	if( ItemDataAsset->UseItem( PlayerCharacter ) == false )

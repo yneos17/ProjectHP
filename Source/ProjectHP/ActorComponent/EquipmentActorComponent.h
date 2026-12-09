@@ -3,12 +3,13 @@
 #include "CoreMinimal.h"
 #include "ActiveGameplayEffectHandle.h"
 #include "Components/ActorComponent.h"
-#include "GameCommon/TypedGameplayTag.h"
+#include "GameplayTagContainer.h"
 #include "EquipmentActorComponent.generated.h"
 
 class UCharacterEquipmentInfoDataAsset;
 class UEquipmentItemDataAsset;
 class UPlayerAbilitySystemComponent;
+class UStaticMeshComponent;
 
 USTRUCT()
 struct FEquippedInfo
@@ -16,13 +17,13 @@ struct FEquippedInfo
 	GENERATED_BODY()
 
 	UPROPERTY()
-	FEquipSlotTag SlotTag;
+	FGameplayTag SlotTag;
 
 	UPROPERTY()
 	TObjectPtr<const UEquipmentItemDataAsset> EquipmentItemDataAsset;
 
 	UPROPERTY()
-	TObjectPtr<AActor> SpawnedActor;
+	TObjectPtr<UStaticMeshComponent> MeshComponent;
 
 	FActiveGameplayEffectHandle StatEffectHandle;
 };
@@ -38,18 +39,17 @@ public:
 	bool Equip( const UEquipmentItemDataAsset* EquipmentItemDataAsset );
 	bool Unequip( const UEquipmentItemDataAsset* EquipmentItemDataAsset );
 	bool CheckEquipable( const UEquipmentItemDataAsset* EquipmentItemDataAsset ) const;
-	const UEquipmentItemDataAsset* FindEquipmentBySlot( const FEquipSlotTag& SlotTag ) const;
+	const UEquipmentItemDataAsset* FindEquipmentBySlot( const FGameplayTag& SlotTag ) const;
 
 protected:
 	virtual void InitializeComponent() override;
-	virtual void EndPlay( const EEndPlayReason::Type EndPlayReason ) override;
 
 private:
 	UPlayerAbilitySystemComponent* GetPlayerAbilitySystemComponent() const;
 	const UCharacterEquipmentInfoDataAsset* GetCharacterEquipmentInfo() const;
 
-	FEquippedInfo* FindEquippedInfo( const FEquipSlotTag& SlotTag );
-	const FEquippedInfo* FindEquippedInfo( const FEquipSlotTag& SlotTag ) const;
+	FEquippedInfo* FindEquippedInfo( const FGameplayTag& SlotTag );
+	const FEquippedInfo* FindEquippedInfo( const FGameplayTag& SlotTag ) const;
 
 	void Equip_AddEquipmentTypeTag( const UEquipmentItemDataAsset* EquipmentItemDataAsset );
 	void Unequip_RemoveEquipmentTypeTag( const UEquipmentItemDataAsset* EquipmentItemDataAsset );
@@ -57,8 +57,8 @@ private:
 	void Equip_ApplyStatEffect( FEquippedInfo& EquippedInfo );
 	void Unequip_RemoveStatEffect( FEquippedInfo& EquippedInfo );
 
-	void Equip_SpawnEquipmentActor( FEquippedInfo& EquippedInfo );
-	void DestroyEquipmentActor( FEquippedInfo& EquippedInfo );
+	void Equip_AttachEquipmentMesh( FEquippedInfo& EquippedInfo );
+	void DestroyEquipmentMesh( FEquippedInfo& EquippedInfo );
 
 private:
 	UPROPERTY( Transient )

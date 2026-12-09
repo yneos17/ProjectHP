@@ -3,9 +3,11 @@
 #include "CoreMinimal.h"
 #include "AttributeSet.h"
 #include "GameplayEffect.h"
-#include "GameCommon/TypedGameplayTag.h"
+#include "GameplayTagContainer.h"
 #include "Item/ItemDataAsset.h"
 #include "EquipmentItemDataAsset.generated.h"
+
+class UStaticMesh;
 
 UCLASS()
 class PROJECTHP_API UEquipmentStatGameplayEffect : public UGameplayEffect
@@ -33,19 +35,16 @@ struct FEquipmentStat
 	float Value = 0.0f;
 };
 
-USTRUCT( BlueprintType )
-struct FEquipmentActorInfo
+USTRUCT()
+struct FEquipmentMeshInfo
 {
 	GENERATED_BODY()
 
 	UPROPERTY( EditDefaultsOnly )
-	TSubclassOf<AActor> ActorClass;
+	TObjectPtr<UStaticMesh> StaticMesh;
 
 	UPROPERTY( EditDefaultsOnly )
 	FName AttachSocketName;
-
-	UPROPERTY( EditDefaultsOnly )
-	FTransform AttachTransform;
 };
 
 UCLASS()
@@ -56,14 +55,14 @@ class PROJECTHP_API UEquipmentItemDataAsset : public UItemDataAsset
 public:
 	virtual bool UseItem( APlayerCharacter* PlayerCharacter ) const override;
 
-	UPROPERTY( EditDefaultsOnly )
-	FEquipSlotTag MainSlotTag;
+	UPROPERTY( EditDefaultsOnly, meta = ( Categories = "Equipment.Slot" ) )
+	FGameplayTag EquipSlotTag;
+
+	UPROPERTY( EditDefaultsOnly, meta = ( Categories = "Equipment.Type" ) )
+	FGameplayTag EquipmentTypeTag;
 
 	UPROPERTY( EditDefaultsOnly )
-	FEquipmentTypeTag EquipmentTypeTag;
-
-	UPROPERTY( EditDefaultsOnly )
-	FEquipmentActorInfo ActorInfo;
+	FEquipmentMeshInfo MeshInfo;
 
 	UPROPERTY( EditDefaultsOnly )
 	TArray<FEquipmentStat> StatList;

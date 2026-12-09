@@ -5,7 +5,7 @@
 #include "Components/CapsuleComponent.h"
 #include "GameCharacter.h"
 
-#ifdef MJ_EDITOR
+#if WITH_EDITOR
 #include "DrawDebugHelpers.h"
 #endif
 
@@ -128,7 +128,7 @@ void UTargetActorComponent::UpdateTargetForControlActor_Default()
 			BestTargetActor = CandidateTargetActor;
 		}
 
-#ifdef MJ_EDITOR
+#if WITH_EDITOR
 		FVector TextLocation = GameCharacter ? GameCharacter->GetActorTopLocation() : CandidateTargetActor->GetActorLocation();
 		TextLocation += FVector::UpVector * 20.0f;
 
@@ -139,7 +139,7 @@ void UTargetActorComponent::UpdateTargetForControlActor_Default()
 
 	TargetActorKey = FObjectKey( BestTargetActor );
 
-#ifdef MJ_EDITOR
+#if WITH_EDITOR
 	const AGameCharacter* GameCharacter = Cast<AGameCharacter>( BestTargetActor );
 	FVector ConeLocation = GameCharacter ? GameCharacter->GetActorTopLocation() : BestTargetActor->GetActorLocation();
 	ConeLocation += FVector::UpVector * 50.0f;

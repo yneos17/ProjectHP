@@ -4,6 +4,7 @@
 #include "Character/CharacterEquipmentInfoDataAsset.h"
 #include "Character/PlayerCharacter.h"
 #include "Components/SkeletalMeshComponent.h"
+#include "Components/StaticMeshComponent.h"
 #include "GameplayEffect.h"
 #include "Item/EquipmentItemDataAsset.h"
 
@@ -18,7 +19,7 @@ bool UEquipmentActorComponent::Equip( const UEquipmentItemDataAsset* EquipmentIt
 	if( CheckEquipable( EquipmentItemDataAsset ) == false )
 		return false;
 
-	FEquippedInfo* MainEquippedInfo = FindEquippedInfo( EquipmentItemDataAsset->MainSlotTag );
+	FEquippedInfo* MainEquippedInfo = FindEquippedInfo( EquipmentItemDataAsset->EquipSlotTag );
 	if( MainEquippedInfo->EquipmentItemDataAsset != nullptr )
 		Unequip( MainEquippedInfo->EquipmentItemDataAsset );
 
@@ -26,7 +27,7 @@ bool UEquipmentActorComponent::Equip( const UEquipmentItemDataAsset* EquipmentIt
 
 	Equip_AddEquipmentTypeTag( EquipmentItemDataAsset );
 	Equip_ApplyStatEffect( *MainEquippedInfo );
-	Equip_SpawnEquipmentActor( *MainEquippedInfo );
+	Equip_AttachEquipmentMesh( *MainEquippedInfo );
 
 	return true;
 }
@@ -36,13 +37,13 @@ bool UEquipmentActorComponent::Unequip( const UEquipmentItemDataAsset* Equipment
 	if( EquipmentItemDataAsset == nullptr )
 		return false;
 
-	FEquippedInfo* MainEquippedInfo = FindEquippedInfo( EquipmentItemDataAsset->MainSlotTag );
+	FEquippedInfo* MainEquippedInfo = FindEquippedInfo( EquipmentItemDataAsset->EquipSlotTag );
 	if( MainEquippedInfo == nullptr || MainEquippedInfo->EquipmentItemDataAsset != EquipmentItemDataAsset )
 		return false;
 
 	Unequip_RemoveEquipmentTypeTag( EquipmentItemDataAsset );
 	Unequip_RemoveStatEffect( *MainEquippedInfo );
-	DestroyEquipmentActor( *MainEquippedInfo );
+	DestroyEquipmentMesh( *MainEquippedInfo );
 
 	MainEquippedInfo->EquipmentItemDataAsset = nullptr;
 
@@ -52,12 +53,12 @@ bool UEquipmentActorComponent::Unequip( const UEquipmentItemDataAsset* Equipment
 bool UEquipmentActorComponent::CheckEquipable( const UEquipmentItemDataAsset* EquipmentItemDataAsset ) const
 {
 	const UCharacterEquipmentInfoDataAsset* CharacterEquipmentInfo = GetCharacterEquipmentInfo();
-	if( CharacterEquipmentInfo == nullptr || EquipmentItemDataAsset == nullptr || FindEquippedInfo( EquipmentItemDataAsset->MainSlotTag ) == nullptr )
+	if( CharacterEquipmentInfo == nullptr || EquipmentItemDataAsset == nullptr || FindEquippedInfo( EquipmentItemDataAsset->EquipSlotTag ) == nullptr )
 		return false;
 
 	//MJTODO : Inventory가 생기면 Main+Sub 갯수에 맞게 해제가 가능한지 체크 필요
 
-	for( const FEquipmentTypeTag& UsableEquipmentType : CharacterEquipmentInfo->UsableEquipmentTypeList )
+	for( const FGameplayTag& UsableEquipmentType : CharacterEquipmentInfo->UsableEquipmentTypeList )
 	{
 		if( EquipmentItemDataAsset->EquipmentTypeTag.MatchesTag( UsableEquipmentType ) )
 			return true;
@@ -66,7 +67,7 @@ bool UEquipmentActorComponent::CheckEquipable( const UEquipmentItemDataAsset* Eq
 	return false;
 }
 
-const UEquipmentItemDataAsset* UEquipmentActorComponent::FindEquipmentBySlot( const FEquipSlotTag& SlotTag ) const
+const UEquipmentItemDataAsset* UEquipmentActorComponent::FindEquipmentBySlot( const FGameplayTag& SlotTag ) const
 {
 	const FEquippedInfo* EquippedInfo = FindEquippedInfo( SlotTag );
 	return EquippedInfo != nullptr ? EquippedInfo->EquipmentItemDataAsset : nullptr;
@@ -85,14 +86,6 @@ void UEquipmentActorComponent::InitializeComponent()
 		EquippedInfoList[SlotIndex].SlotTag = CharacterEquipmentInfo->SlotTagList[SlotIndex];
 }
 
-void UEquipmentActorComponent::EndPlay( const EEndPlayReason::Type EndPlayReason )
-{
-	for( FEquippedInfo& EquippedInfo : EquippedInfoList )
-		DestroyEquipmentActor( EquippedInfo );
-
-	Super::EndPlay( EndPlayReason );
-}
-
 UPlayerAbilitySystemComponent* UEquipmentActorComponent::GetPlayerAbilitySystemComponent() const
 {
 	const APlayerCharacter* OwnerPlayerCharacter = Cast<APlayerCharacter>( GetOwner() );
@@ -105,7 +98,7 @@ const UCharacterEquipmentInfoDataAsset* UEquipmentActorComponent::GetCharacterEq
 	return OwnerPlayerCharacter != nullptr ? OwnerPlayerCharacter->GetCharacterEquipmentInfo() : nullptr;
 }
 
-FEquippedInfo* UEquipmentActorComponent::FindEquippedInfo( const FEquipSlotTag& SlotTag )
+FEquippedInfo* UEquipmentActorComponent::FindEquippedInfo( const FGameplayTag& SlotTag )
 {
 	for( FEquippedInfo& EquippedInfo : EquippedInfoList )
 	{
@@ -116,7 +109,7 @@ FEquippedInfo* UEquipmentActorComponent::FindEquippedInfo( const FEquipSlotTag& 
 	return nullptr;
 }
 
-const FEquippedInfo* UEquipmentActorComponent::FindEquippedInfo( const FEquipSlotTag& SlotTag ) const
+const FEquippedInfo* UEquipmentActorComponent::FindEquippedInfo( const FGameplayTag& SlotTag ) const
 {
 	for( const FEquippedInfo& EquippedInfo : EquippedInfoList )
 	{
@@ -181,33 +174,31 @@ void UEquipmentActorComponent::Unequip_RemoveStatEffect( FEquippedInfo& Equipped
 	EquippedInfo.StatEffectHandle.Invalidate();
 }
 
-void UEquipmentActorComponent::Equip_SpawnEquipmentActor( FEquippedInfo& EquippedInfo )
+void UEquipmentActorComponent::Equip_AttachEquipmentMesh( FEquippedInfo& EquippedInfo )
 {
-	const FEquipmentActorInfo& ActorInfo = EquippedInfo.EquipmentItemDataAsset->ActorInfo;
-	if( ActorInfo.ActorClass == nullptr )
+	const FEquipmentMeshInfo& MeshInfo = EquippedInfo.EquipmentItemDataAsset->MeshInfo;
+	if( MeshInfo.StaticMesh == nullptr )
 		return;
 
 	APlayerCharacter* OwnerCharacter = Cast<APlayerCharacter>( GetOwner() );
 	if( OwnerCharacter == nullptr )
 		return;
 
-	FActorSpawnParameters SpawnParameters;
-	SpawnParameters.Owner = OwnerCharacter;
-	SpawnParameters.Instigator = OwnerCharacter;
-	SpawnParameters.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+	UStaticMeshComponent* MeshComponent = NewObject<UStaticMeshComponent>( OwnerCharacter );
+	MeshComponent->SetStaticMesh( MeshInfo.StaticMesh );
+	MeshComponent->SetCollisionProfileName( UCollisionProfile::NoCollision_ProfileName );
+	MeshComponent->SetGenerateOverlapEvents( false );
+	MeshComponent->CanCharacterStepUpOn = ECB_No;
+	MeshComponent->SetupAttachment( OwnerCharacter->GetMesh(), MeshInfo.AttachSocketName );
+	MeshComponent->RegisterComponent();
 
-	EquippedInfo.SpawnedActor = GetWorld()->SpawnActor<AActor>( ActorInfo.ActorClass, OwnerCharacter->GetActorTransform(), SpawnParameters );
-	if( EquippedInfo.SpawnedActor == nullptr )
-		return;
-
-	EquippedInfo.SpawnedActor->AttachToComponent( OwnerCharacter->GetMesh(), FAttachmentTransformRules::KeepRelativeTransform, ActorInfo.AttachSocketName );
-	EquippedInfo.SpawnedActor->SetActorRelativeTransform( ActorInfo.AttachTransform );
+	EquippedInfo.MeshComponent = MeshComponent;
 }
 
-void UEquipmentActorComponent::DestroyEquipmentActor( FEquippedInfo& EquippedInfo )
+void UEquipmentActorComponent::DestroyEquipmentMesh( FEquippedInfo& EquippedInfo )
 {
-	if( IsValid( EquippedInfo.SpawnedActor ) )
-		EquippedInfo.SpawnedActor->Destroy();
+	if( IsValid( EquippedInfo.MeshComponent ) )
+		EquippedInfo.MeshComponent->DestroyComponent();
 
-	EquippedInfo.SpawnedActor = nullptr;
+	EquippedInfo.MeshComponent = nullptr;
 }

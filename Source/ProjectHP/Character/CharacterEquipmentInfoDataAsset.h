@@ -2,7 +2,7 @@
 
 #include "CoreMinimal.h"
 #include "Engine/DataAsset.h"
-#include "GameCommon/TypedGameplayTag.h"
+#include "GameplayTagContainer.h"
 #include "CharacterEquipmentInfoDataAsset.generated.h"
 
 UCLASS()
@@ -11,9 +11,9 @@ class PROJECTHP_API UCharacterEquipmentInfoDataAsset : public UDataAsset
 	GENERATED_BODY()
 
 public:
-	UPROPERTY( EditDefaultsOnly )
-	TArray<FEquipSlotTag> SlotTagList;
+	UPROPERTY( EditDefaultsOnly, meta = ( Categories = "Equipment.Slot" ) )
+	TArray<FGameplayTag> SlotTagList;
 
-	UPROPERTY( EditDefaultsOnly )
-	TArray<FEquipmentTypeTag> UsableEquipmentTypeList;
+	UPROPERTY( EditDefaultsOnly, meta = ( Categories = "Equipment.Type" ) )
+	TArray<FGameplayTag> UsableEquipmentTypeList;
 };

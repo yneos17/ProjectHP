@@ -14,7 +14,7 @@
 
 #include "Camera/PlayerCameraModeManager.h"
 #include "Character/PlayerCharacterController.h"
-#include "Character/PlayerInputConfigDataAsset.h"
+#include "Character/InputConfigDataAsset.h"
 #include "ActorComponent/TargetActorComponent.h"
 #include "ActorComponent/EquipmentActorComponent.h"
 #include "ActorComponent/PlayerAbilitySystemComponent.h"
@@ -40,6 +40,16 @@ void APlayerCharacter::Tick(float DeltaTime)
 void APlayerCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputComponent)
 {
 	Super::SetupPlayerInputComponent( PlayerInputComponent );
+
+	if( InputConfig == nullptr )
+		return;
+
+	UEnhancedInputComponent* EnhancedInputComponent = Cast<UEnhancedInputComponent>( PlayerInputComponent );
+	if( EnhancedInputComponent == nullptr )
+		return;
+
+	for( const FInputActionTagMapping& Mapping : InputConfig->InputMappingList )
+		EnhancedInputComponent->BindAction( Mapping.InputAction, ETriggerEvent::Started, this, &APlayerCharacter::HandlePressedAbilityInput, Mapping.InputTag );
 }
 
 void APlayerCharacter::BeginPlay()
@@ -60,8 +70,8 @@ void APlayerCharacter::BeginPlay()
 	if( InputSubsystem == nullptr )
 		return;
 
-	MJ_ASSERT_DEV( "김민진", DefaultInputMappingContext != nullptr, "DefaultInputMappingContext가 nullptr입니다." );
-	InputSubsystem->AddMappingContext( DefaultInputMappingContext, 0 );
+	MJ_ASSERT_DEV( "김민진", InputMappingContext != nullptr, "InputMappingContext가 nullptr입니다." );
+	InputSubsystem->AddMappingContext( InputMappingContext, UGlobalVariable::Get()->Input_CharacterMappingContextPriority );
 }
 
 void APlayerCharacter::PossessedBy( AController* NewController )
@@ -83,4 +93,9 @@ void APlayerCharacter::OnRep_PlayerState()
 	Super::OnRep_PlayerState();
 
 	PlayerAbilitySystemComponent->RefreshAbilityActorInfo();
+}
+
+void APlayerCharacter::HandlePressedAbilityInput( FGameplayTag InputTag )
+{
+	PlayerAbilitySystemComponent->PressedAbilityInputTag( InputTag );
 }

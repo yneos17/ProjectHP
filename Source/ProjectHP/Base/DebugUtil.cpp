@@ -1,6 +1,6 @@
 ﻿#include "DebugUtil.h"
 
-#ifdef MJ_EDITOR
+#if WITH_EDITOR
 #include "DrawDebugHelpers.h"
 #include "Kismet/GameplayStatics.h"
 

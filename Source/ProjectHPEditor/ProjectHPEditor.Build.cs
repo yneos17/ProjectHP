@@ -15,6 +15,7 @@ public class ProjectHPEditor : ModuleRules
 			"Core",
 			"CoreUObject",
 			"Engine",
+			"EnhancedInput",
 			"AnimationModifiers",
 			"AnimationBlueprintLibrary",
 			"ProjectHP",
@@ -23,8 +24,6 @@ public class ProjectHPEditor : ModuleRules
 		PrivateDependencyModuleNames.AddRange( new string[]
 		{
 			"GameplayTags",
-			"GameplayTagsEditor",
-			"PropertyEditor",
 		} );
 	}
 }

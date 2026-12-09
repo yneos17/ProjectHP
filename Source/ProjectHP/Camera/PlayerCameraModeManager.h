@@ -74,7 +74,7 @@ private:
 	void UpdateCamera_UpdateCameraMode( const FPlayerCameraUpdateDesc& PlayerCameraUpdateDesc );
 	void UpdateCamera_BlendCameraResult( const FPlayerCameraUpdateDesc& PlayerCameraUpdateDesc );
 
-#ifdef MJ_EDITOR
+#if WITH_EDITOR
 public:
 	void ToggleDebugDrawSwitch();
 	void DebugDraw_PlayerCameraManager();
@@ -95,7 +95,7 @@ private:
 
 	TSharedPtr<FPlayerCameraCollisionSolver> CollisionSolver;
 
-#ifdef MJ_EDITOR
+#if WITH_EDITOR
 	bool								IsDebugDraw = false;
 #endif
 };

@@ -103,7 +103,7 @@ public:
 	float		GetGoalYaw() const;
 	float		GetGoalPitch() const;
 
-#ifdef MJ_EDITOR
+#if WITH_EDITOR
 	virtual void DebugDraw_PlayerCameraMode() {};
 #endif
 

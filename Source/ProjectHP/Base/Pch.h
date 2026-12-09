@@ -1,6 +1,5 @@
 ﻿#pragma once
 
-#include "Define.h"
 #include "Log.h"
 #include "StringFormat.h"
 #include "STL.h"
