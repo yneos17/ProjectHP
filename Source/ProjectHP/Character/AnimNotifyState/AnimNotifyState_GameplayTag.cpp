@@ -4,6 +4,7 @@
 #include "GameFramework/Pawn.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "Character/PlayerCharacter.h"
+#include "ActorComponent/PlayerAbilitySystemComponent.h"
 
 UAnimNotifyState_GameplayTag::UAnimNotifyState_GameplayTag()
 {
@@ -21,7 +22,11 @@ void UAnimNotifyState_GameplayTag::NotifyBegin( USkeletalMeshComponent* MeshComp
 	if( OwnerPlayerCharacter == nullptr )
 		return;
 
-	//MJTODO
+	UPlayerAbilitySystemComponent* PlayerAbilitySystemComponent = OwnerPlayerCharacter->GetPlayerAbilitySystemComponent();
+	if( PlayerAbilitySystemComponent == nullptr || Tag.IsValid() == false )
+		return;
+
+	PlayerAbilitySystemComponent->AddLooseGameplayTag( Tag );
 }
 
 void UAnimNotifyState_GameplayTag::NotifyEnd( USkeletalMeshComponent* MeshComp, UAnimSequenceBase* Animation, const FAnimNotifyEventReference& EventReference )
@@ -35,5 +40,9 @@ void UAnimNotifyState_GameplayTag::NotifyEnd( USkeletalMeshComponent* MeshComp, 
 	if( OwnerPlayerCharacter == nullptr )
 		return;
 
-	//MJTODO
+	UPlayerAbilitySystemComponent* PlayerAbilitySystemComponent = OwnerPlayerCharacter->GetPlayerAbilitySystemComponent();
+	if( PlayerAbilitySystemComponent == nullptr || Tag.IsValid() == false )
+		return;
+
+	PlayerAbilitySystemComponent->RemoveLooseGameplayTag( Tag );
 }

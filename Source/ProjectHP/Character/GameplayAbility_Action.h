@@ -7,6 +7,7 @@
 #include "GameplayAbility_Action.generated.h"
 
 class UAnimMontage;
+class UGameplayAbility_Action;
 
 USTRUCT( BlueprintType )
 struct FActionAbilityBranchInfo
@@ -17,7 +18,26 @@ struct FActionAbilityBranchInfo
 	FGameplayTag InputTag;
 
 	UPROPERTY( EditDefaultsOnly )
-	FGameplayTag NextAbilityTag;
+	FGameplayTagRequirements ConditionTagRequirements;
+
+	UPROPERTY( EditDefaultsOnly )
+	TSubclassOf<UGameplayAbility_Action> NextActionAbility;
+
+	bool IsBranchable( const FGameplayTag& BranchInputTag, const FGameplayTagContainer& OwnedTagList ) const;
+};
+
+UCLASS()
+class PROJECTHP_API UActionAbilitySetDataAsset : public UDataAsset
+{
+	GENERATED_BODY()
+
+public:
+	TSubclassOf<UGameplayAbility_Action> FindBranchActionAbility( const FGameplayTag& InputTag, const FGameplayTagContainer& OwnedTagList ) const;
+	const TArray<FActionAbilityBranchInfo>& GetBranchInfoList() const { return BranchInfoList; }
+
+private:
+	UPROPERTY( EditDefaultsOnly )
+	TArray<FActionAbilityBranchInfo> BranchInfoList;
 };
 
 UCLASS()
@@ -29,7 +49,9 @@ public:
 	UGameplayAbility_Action();
 
 	virtual void ActivateAbility( const FGameplayAbilitySpecHandle Handle, const FGameplayAbilityActorInfo* ActorInfo, const FGameplayAbilityActivationInfo ActivationInfo, const FGameplayEventData* TriggerEventData ) override;
-	FGameplayTag FindBranchAbilityTag( const FGameplayTag& InputTag, const FGameplayTagContainer& OwnedTagList ) const;
+	TSubclassOf<UGameplayAbility_Action> FindBranchActionAbility( const FGameplayTag& InputTag, const FGameplayTagContainer& OwnedTagList ) const;
+	const TArray<FActionAbilityBranchInfo>& GetBranchInfoList() const { return BranchInfoList; }
+	const TArray<TObjectPtr<const UActionAbilitySetDataAsset>>& GetBranchSetList() const { return BranchSetList; }
 
 private:
 	UFUNCTION()
@@ -43,4 +65,7 @@ private:
 
 	UPROPERTY( EditDefaultsOnly, Category = "Action" )
 	TArray<FActionAbilityBranchInfo> BranchInfoList;
+
+	UPROPERTY( EditDefaultsOnly, Category = "Action" )
+	TArray<TObjectPtr<const UActionAbilitySetDataAsset>> BranchSetList;
 };

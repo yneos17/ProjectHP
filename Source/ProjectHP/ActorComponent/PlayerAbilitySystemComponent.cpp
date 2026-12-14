@@ -1,6 +1,5 @@
 ﻿#include "PlayerAbilitySystemComponent.h"
 
-#include "Character/ActionAbilitySetDataAsset.h"
 #include "Character/GameplayAbility_Action.h"
 
 void UPlayerAbilitySystemComponent::PressedAbilityInputTag( const FGameplayTag& InputTag )
@@ -15,7 +14,7 @@ void UPlayerAbilitySystemComponent::ProcessAbilityInput( bool bGamePaused )
 	{
 		for( const FGameplayTag& InputTag : PressedInputTagList )
 		{
-			if( TryActivateByInputTag( InputTag ) || TryBranchFromCurrentAction( InputTag ) )
+			if( TryBranchActionAbility( InputTag ) )
 				break;
 		}
 	}
@@ -32,26 +31,43 @@ TArray<FGameplayAbilitySpecHandle> UPlayerAbilitySystemComponent::RegisterAbilit
 {
 	TArray<FGameplayAbilitySpecHandle> AbilitySpecHandles;
 
-	if( IsOwnerActorAuthoritative() == false || AbilitySet == nullptr )
+	if( AbilitySet == nullptr )
 		return AbilitySpecHandles;
 
-	for( const FActionAbilityInfo& ActionAbilityInfo : AbilitySet->ActionAbilityInfoList )
-	{
-		FGameplayAbilitySpec AbilitySpec( ActionAbilityInfo.ActionAbility, 1 );
+	RootActionAbilitySet = AbilitySet;
 
-		if( ActionAbilityInfo.InputTag.IsValid() )
-			AbilitySpec.DynamicAbilityTags.AddTag( ActionAbilityInfo.InputTag );
+	if( IsOwnerActorAuthoritative() == false )
+		return AbilitySpecHandles;
 
-		FGameplayTagRequirements;
-		AbilitySpec.DynamicAbilityTags;
-
-		AbilitySpecHandles.Add( GiveAbility( AbilitySpec ) );
-	}
+	RegisterAbilitySet_GiveBranchInfoList( AbilitySet->GetBranchInfoList(), AbilitySpecHandles );
 
 	return AbilitySpecHandles;
 }
 
-void UPlayerAbilitySystemComponent::RemoveAbilitiyList( const TArray<FGameplayAbilitySpecHandle>& AbilitySpecHandles )
+void UPlayerAbilitySystemComponent::RegisterAbilitySet_GiveBranchInfoList( const TArray<FActionAbilityBranchInfo>& BranchInfoList, TArray<FGameplayAbilitySpecHandle>& OutAbilitySpecHandles )
+{
+	for( const FActionAbilityBranchInfo& BranchInfo : BranchInfoList )
+		RegisterAbilitySet_GiveActionAbility( BranchInfo.NextActionAbility, OutAbilitySpecHandles );
+}
+
+void UPlayerAbilitySystemComponent::RegisterAbilitySet_GiveActionAbility( const TSubclassOf<UGameplayAbility_Action>& ActionAbility, TArray<FGameplayAbilitySpecHandle>& OutAbilitySpecHandles )
+{
+	if( ActionAbility == nullptr || FindAbilitySpecFromClass( ActionAbility ) != nullptr )
+		return;
+
+	OutAbilitySpecHandles.Add( GiveAbility( FGameplayAbilitySpec( ActionAbility, 1 ) ) );
+
+	const UGameplayAbility_Action* ActionAbilityDefault = ActionAbility->GetDefaultObject<UGameplayAbility_Action>();
+	RegisterAbilitySet_GiveBranchInfoList( ActionAbilityDefault->GetBranchInfoList(), OutAbilitySpecHandles );
+
+	for( const UActionAbilitySetDataAsset* BranchSet : ActionAbilityDefault->GetBranchSetList() )
+	{
+		if( BranchSet != nullptr )
+			RegisterAbilitySet_GiveBranchInfoList( BranchSet->GetBranchInfoList(), OutAbilitySpecHandles );
+	}
+}
+
+void UPlayerAbilitySystemComponent::RemoveAbilityList( const TArray<FGameplayAbilitySpecHandle>& AbilitySpecHandles )
 {
 	if( IsOwnerActorAuthoritative() == false )
 		return;
@@ -60,32 +76,23 @@ void UPlayerAbilitySystemComponent::RemoveAbilitiyList( const TArray<FGameplayAb
 		ClearAbility( AbilitySpecHandle );
 }
 
-bool UPlayerAbilitySystemComponent::TryBranchFromCurrentAction( const FGameplayTag& InputTag )
+bool UPlayerAbilitySystemComponent::TryBranchActionAbility( const FGameplayTag& InputTag )
 {
-	if( CurrentActionAbility.IsValid() == false || CurrentActionAbility->IsActive() == false )
-		return false;
-
 	FGameplayTagContainer OwnedTagList;
 	GetOwnedGameplayTags( OwnedTagList );
 
-	const FGameplayTag NextAbilityTag = CurrentActionAbility->FindBranchAbilityTag( InputTag, OwnedTagList );
-	if( NextAbilityTag.IsValid() == false )
+	TSubclassOf<UGameplayAbility_Action> NextActionAbility;
+	if( CurrentActionAbility.IsValid() && CurrentActionAbility->IsActive() )
+		NextActionAbility = CurrentActionAbility->FindBranchActionAbility( InputTag, OwnedTagList );
+	else if( RootActionAbilitySet != nullptr )
+		NextActionAbility = RootActionAbilitySet->FindBranchActionAbility( InputTag, OwnedTagList );
+
+	if( NextActionAbility == nullptr )
 		return false;
 
-	TryActivateAbilitiyListByTag( FGameplayTagContainer( NextAbilityTag ) );
-	return true;
-}
+	const FGameplayAbilitySpec* NextAbilitySpec = FindAbilitySpecFromClass( NextActionAbility );
+	if( NextAbilitySpec == nullptr )
+		return false;
 
-bool UPlayerAbilitySystemComponent::TryActivateByInputTag( const FGameplayTag& InputTag )
-{
-	for( const FGameplayAbilitySpec& AbilitySpec : ActivatableAbilities.Items )
-	{
-		if( AbilitySpec.Ability == nullptr || AbilitySpec.IsActive() || AbilitySpec.DynamicAbilityTags.HasTagExact( InputTag ) == false )
-			continue;
-
-		if( TryActivateAbility( AbilitySpec.Handle ) )
-			return true;
-	}
-
-	return false;
+	return TryActivateAbility( NextAbilitySpec->Handle );
 }
