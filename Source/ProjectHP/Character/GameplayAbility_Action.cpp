@@ -5,6 +5,22 @@
 #include "Abilities/Tasks/AbilityTask_WaitGameplayEvent.h"
 #include "ActorComponent/PlayerAbilitySystemComponent.h"
 
+bool FActionAbilityBranchInfo::IsBranchable( const FGameplayTag& BranchInputTag, const FGameplayTagContainer& OwnedTagList ) const
+{
+	return InputTag == BranchInputTag && ConditionTagRequirements.RequirementsMet( OwnedTagList );
+}
+
+TSubclassOf<UGameplayAbility_Action> UActionAbilitySetDataAsset::FindBranchActionAbility( const FGameplayTag& InputTag, const FGameplayTagContainer& OwnedTagList ) const
+{
+	for( const FActionAbilityBranchInfo& BranchInfo : BranchInfoList )
+	{
+		if( BranchInfo.IsBranchable( InputTag, OwnedTagList ) )
+			return BranchInfo.NextActionAbility;
+	}
+
+	return nullptr;
+}
+
 UGameplayAbility_Action::UGameplayAbility_Action()
 {
 	InstancingPolicy = EGameplayAbilityInstancingPolicy::InstancedPerActor;
@@ -30,15 +46,25 @@ void UGameplayAbility_Action::ActivateAbility( const FGameplayAbilitySpecHandle 
 	MontageTask->ReadyForActivation();
 }
 
-FGameplayTag UGameplayAbility_Action::FindBranchAbilityTag( const FGameplayTag& InputTag, const FGameplayTagContainer& OwnedTagList ) const
+TSubclassOf<UGameplayAbility_Action> UGameplayAbility_Action::FindBranchActionAbility( const FGameplayTag& InputTag, const FGameplayTagContainer& OwnedTagList ) const
 {
 	for( const FActionAbilityBranchInfo& BranchInfo : BranchInfoList )
 	{
-		if( BranchInfo.InputTag == InputTag )
-			return BranchInfo.NextAbilityTag;
+		if( BranchInfo.IsBranchable( InputTag, OwnedTagList ) )
+			return BranchInfo.NextActionAbility;
 	}
 
-	return FGameplayTag();
+	for( const UActionAbilitySetDataAsset* BranchSet : BranchSetList )
+	{
+		if( BranchSet == nullptr )
+			continue;
+
+		const TSubclassOf<UGameplayAbility_Action> NextActionAbility = BranchSet->FindBranchActionAbility( InputTag, OwnedTagList );
+		if( NextActionAbility != nullptr )
+			return NextActionAbility;
+	}
+
+	return nullptr;
 }
 
 void UGameplayAbility_Action::HandleMontageEnded()

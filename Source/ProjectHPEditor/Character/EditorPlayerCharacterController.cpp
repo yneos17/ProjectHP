@@ -12,6 +12,10 @@
 #include "ProjectHP/Character/InputConfigDataAsset.h"
 #include "ProjectHP/Item/EquipmentItemDataAsset.h"
 #include "ProjectHP/Base/NativeInputTag.h"
+#include "GameFramework/Character.h"
+#include "Components/SkeletalMeshComponent.h"
+#include "Animation/AnimInstance.h"
+#include "Animation/AnimMontage.h"
 
 void AEditorPlayerCharacterController::BeginPlay()
 {
@@ -56,6 +60,36 @@ void AEditorPlayerCharacterController::DebugDraw( const FString& CategoryName )
 		APlayerCameraModeManager* PlayerCameraModeManager = Cast<APlayerCameraModeManager>( PlayerCameraManager );
 		PlayerCameraModeManager->ToggleDebugDrawSwitch();
 	}
+	else if( CategoryName == TEXT( "Action" ) )
+	{
+		IsDebugDrawAction = !IsDebugDrawAction;
+	}
+}
+
+void AEditorPlayerCharacterController::PlayerTick( float DeltaTime )
+{
+	Super::PlayerTick( DeltaTime );
+
+	DebugDrawAction();
+}
+
+void AEditorPlayerCharacterController::DebugDrawAction()
+{
+	if( IsDebugDrawAction == false || GEngine == nullptr )
+		return;
+
+	const ACharacter* MyCharacter = GetCharacter();
+	if( MyCharacter == nullptr || MyCharacter->GetMesh() == nullptr )
+		return;
+
+	const UAnimInstance* AnimInstance = MyCharacter->GetMesh()->GetAnimInstance();
+	if( AnimInstance == nullptr )
+		return;
+
+	const UAnimMontage* CurrentMontage = AnimInstance->GetCurrentActiveMontage();
+	const FString MontageName = CurrentMontage != nullptr ? CurrentMontage->GetName() : TEXT( "None" );
+
+	GEngine->AddOnScreenDebugMessage( static_cast<uint64>( GetUniqueID() ), 0.0f, FColor::Yellow, FString::Printf( TEXT( "Montage : %s" ), *MontageName ) );
 }
 
 void AEditorPlayerCharacterController::HandleTestKey01Input( const FInputActionValue& Value )

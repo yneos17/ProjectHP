@@ -17,12 +17,14 @@ class PROJECTHPEDITOR_API AEditorPlayerCharacterController : public APlayerChara
 public:
     virtual void BeginPlay() override;
     virtual void SetupInputComponent() override;
+    virtual void PlayerTick( float DeltaTime ) override;
 
-    UFUNCTION(Exec)
+    UFUNCTION( Exec )
     void DebugDraw( const FString& CategoryName );
 
 private:
     void HandleTestKey01Input( const FInputActionValue& Value );
+    void DebugDrawAction();
 
 protected:
     UPROPERTY( EditDefaultsOnly, Category = "Input" )
@@ -30,4 +32,7 @@ protected:
 
     UPROPERTY( EditDefaultsOnly, BlueprintReadOnly, Category = "Input" )
 	TObjectPtr<const UInputMappingContext> EditorInputMappingContext;
+
+private:
+    bool IsDebugDrawAction = false;
 };

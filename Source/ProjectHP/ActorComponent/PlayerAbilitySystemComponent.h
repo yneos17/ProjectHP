@@ -8,6 +8,7 @@
 
 class UGameplayAbility_Action;
 class UActionAbilitySetDataAsset;
+struct FActionAbilityBranchInfo;
 
 UCLASS()
 class PROJECTHP_API UPlayerAbilitySystemComponent : public UAbilitySystemComponent
@@ -20,11 +21,15 @@ public:
 	void SetCurrentActionAbility( UGameplayAbility_Action* ActionAbility );
 
 	TArray<FGameplayAbilitySpecHandle> RegisterAbilitySet( const UActionAbilitySetDataAsset* AbilitySet );
-	void RemoveAbilitiyList( const TArray<FGameplayAbilitySpecHandle>& AbilitySpecHandles );
+	void RemoveAbilityList( const TArray<FGameplayAbilitySpecHandle>& AbilitySpecHandles );
 
 private:
-	bool TryBranchFromCurrentAction( const FGameplayTag& InputTag );
-	bool TryActivateByInputTag( const FGameplayTag& InputTag );
+	void RegisterAbilitySet_GiveBranchInfoList( const TArray<FActionAbilityBranchInfo>& BranchInfoList, TArray<FGameplayAbilitySpecHandle>& OutAbilitySpecHandles );
+	void RegisterAbilitySet_GiveActionAbility( const TSubclassOf<UGameplayAbility_Action>& ActionAbility, TArray<FGameplayAbilitySpecHandle>& OutAbilitySpecHandles );
+	bool TryBranchActionAbility( const FGameplayTag& InputTag );
+
+	UPROPERTY()
+	TObjectPtr<const UActionAbilitySetDataAsset> RootActionAbilitySet;
 
 	TArray<FGameplayTag> PressedInputTagList;
 	TWeakObjectPtr<UGameplayAbility_Action> CurrentActionAbility;

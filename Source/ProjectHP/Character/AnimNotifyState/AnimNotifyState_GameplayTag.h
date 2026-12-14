@@ -19,5 +19,4 @@ public:
 protected:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Camera")
 	FGameplayTag Tag;
-	
 };
