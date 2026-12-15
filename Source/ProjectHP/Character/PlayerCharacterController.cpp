@@ -85,14 +85,6 @@ void APlayerCharacterController::SetPawn( APawn* InPawn )
 	ApplyCharacterDefaultCameraPreset( InPawn );
 }
 
-void APlayerCharacterController::PostProcessInput( const float DeltaTime, const bool bGamePaused )
-{
-	if( UPlayerAbilitySystemComponent* PlayerAbilitySystemComponent = GetPlayerAbilitySystemComponent() )
-		PlayerAbilitySystemComponent->ProcessAbilityInput( bGamePaused );
-
-	Super::PostProcessInput( DeltaTime, bGamePaused );
-}
-
 UPlayerAbilitySystemComponent* APlayerCharacterController::GetPlayerAbilitySystemComponent() const
 {
 	const APlayerCharacter* PlayerCharacter = GetPawn<APlayerCharacter>();

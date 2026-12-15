@@ -16,8 +16,7 @@ class PROJECTHP_API UPlayerAbilitySystemComponent : public UAbilitySystemCompone
 	GENERATED_BODY()
 
 public:
-	void PressedAbilityInputTag( const FGameplayTag& InputTag );
-	void ProcessAbilityInput( bool bGamePaused );
+	bool TryBranchActionAbility( const FGameplayTag& InputTag );
 	void SetCurrentActionAbility( UGameplayAbility_Action* ActionAbility );
 
 	TArray<FGameplayAbilitySpecHandle> RegisterAbilitySet( const UActionAbilitySetDataAsset* AbilitySet );
@@ -26,11 +25,9 @@ public:
 private:
 	void RegisterAbilitySet_GiveBranchInfoList( const TArray<FActionAbilityBranchInfo>& BranchInfoList, TArray<FGameplayAbilitySpecHandle>& OutAbilitySpecHandles );
 	void RegisterAbilitySet_GiveActionAbility( const TSubclassOf<UGameplayAbility_Action>& ActionAbility, TArray<FGameplayAbilitySpecHandle>& OutAbilitySpecHandles );
-	bool TryBranchActionAbility( const FGameplayTag& InputTag );
 
 	UPROPERTY()
 	TObjectPtr<const UActionAbilitySetDataAsset> RootActionAbilitySet;
 
-	TArray<FGameplayTag> PressedInputTagList;
 	TWeakObjectPtr<UGameplayAbility_Action> CurrentActionAbility;
 };

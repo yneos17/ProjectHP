@@ -4,6 +4,7 @@
 #include "Abilities/Tasks/AbilityTask_PlayMontageAndWait.h"
 #include "Abilities/Tasks/AbilityTask_WaitGameplayEvent.h"
 #include "ActorComponent/PlayerAbilitySystemComponent.h"
+#include "Character/PlayerCharacter.h"
 
 bool FActionAbilityBranchInfo::IsBranchable( const FGameplayTag& BranchInputTag, const FGameplayTagContainer& OwnedTagList ) const
 {
@@ -37,6 +38,10 @@ void UGameplayAbility_Action::ActivateAbility( const FGameplayAbilitySpecHandle 
 
 	if( UPlayerAbilitySystemComponent* PlayerAbilitySystemComponent = Cast<UPlayerAbilitySystemComponent>( GetAbilitySystemComponentFromActorInfo() ) )
 		PlayerAbilitySystemComponent->SetCurrentActionAbility( this );
+
+	APlayerCharacter* PlayerCharacter = Cast<APlayerCharacter>( GetAvatarActorFromActorInfo() );
+	if( PlayerCharacter != nullptr )
+		PlayerCharacter->PostBranchAction();
 
 	UAbilityTask_PlayMontageAndWait* MontageTask = UAbilityTask_PlayMontageAndWait::CreatePlayMontageAndWaitProxy( this, NAME_None, AnimMontage );
 	MontageTask->OnCompleted.AddDynamic( this, &UGameplayAbility_Action::HandleMontageEnded );

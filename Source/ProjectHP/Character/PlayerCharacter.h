@@ -15,6 +15,7 @@ class UTargetActorComponent;
 class UPlayerAbilitySystemComponent;
 class UCharacterAttributeSet;
 class UEquipmentActorComponent;
+class UCharacterConditionActorComponent;
 
 struct FGameplayTag;
 
@@ -42,6 +43,11 @@ public:
 
 	UEquipmentActorComponent* GetEquipmentActorComponent() { return EquipmentActorComponent; }
 	const UEquipmentActorComponent* GetEquipmentActorComponent() const { return EquipmentActorComponent; }
+
+	UCharacterConditionActorComponent* GetCharacterConditionActorComponent() { return CharacterConditionActorComponent; }
+	const UCharacterConditionActorComponent* GetCharacterConditionActorComponent() const { return CharacterConditionActorComponent; }
+
+	void PostBranchAction();
 
 	const UCharacterEquipmentInfoDataAsset* GetCharacterEquipmentInfo() const { return CharacterEquipmentInfo; }
 
@@ -74,13 +80,16 @@ private:
 
 private:
 	UPROPERTY()
+	TObjectPtr<UCharacterAttributeSet> CharacterAttributeSet;
+
+	UPROPERTY()
+	TObjectPtr<UCharacterConditionActorComponent> CharacterConditionActorComponent;
+
+	UPROPERTY()
 	TObjectPtr<UPlayerAbilitySystemComponent> PlayerAbilitySystemComponent;
 
 	UPROPERTY()
 	TObjectPtr<UTargetActorComponent> TargetActorComponent;
-
-	UPROPERTY()
-	TObjectPtr<UCharacterAttributeSet> CharacterAttributeSet;
 
 	UPROPERTY()
 	TObjectPtr<UEquipmentActorComponent> EquipmentActorComponent;

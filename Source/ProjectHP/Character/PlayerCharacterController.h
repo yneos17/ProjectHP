@@ -22,7 +22,6 @@ public:
 
 	virtual void OnPossess( APawn* InPawn ) override;
 	virtual void SetPawn( APawn* InPawn ) override;
-	virtual void PostProcessInput( const float DeltaTime, const bool bGamePaused ) override;
 
 	virtual void UpdateRotation( float DeltaTime ) override;
 
