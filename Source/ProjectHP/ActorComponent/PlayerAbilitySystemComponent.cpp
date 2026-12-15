@@ -2,26 +2,6 @@
 
 #include "Character/GameplayAbility_Action.h"
 
-void UPlayerAbilitySystemComponent::PressedAbilityInputTag( const FGameplayTag& InputTag )
-{
-	if( InputTag.IsValid() )
-		PressedInputTagList.AddUnique( InputTag );
-}
-
-void UPlayerAbilitySystemComponent::ProcessAbilityInput( bool bGamePaused )
-{
-	if( bGamePaused == false )
-	{
-		for( const FGameplayTag& InputTag : PressedInputTagList )
-		{
-			if( TryBranchActionAbility( InputTag ) )
-				break;
-		}
-	}
-
-	PressedInputTagList.Reset();
-}
-
 void UPlayerAbilitySystemComponent::SetCurrentActionAbility( UGameplayAbility_Action* ActionAbility )
 {
 	CurrentActionAbility = ActionAbility;
