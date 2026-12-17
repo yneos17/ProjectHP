@@ -18,7 +18,7 @@
 #include "ActorComponent/TargetActorComponent.h"
 #include "ActorComponent/EquipmentActorComponent.h"
 #include "ActorComponent/PlayerAbilitySystemComponent.h"
-#include "ActorComponent/CharacterConditionActorComponent.h"
+#include "ActorComponent/PlayerInputActorComponent.h"
 #include "Character/CharacterAttributeSet.h"
 
 APlayerCharacter::APlayerCharacter()
@@ -27,7 +27,7 @@ APlayerCharacter::APlayerCharacter()
 
 	CharacterAttributeSet = CreateDefaultSubobject<UCharacterAttributeSet>( TEXT( "CharacterAttributeSet" ) );
 
-	CharacterConditionActorComponent = CreateDefaultSubobject<UCharacterConditionActorComponent>( TEXT( "CharacterConditionActorComponent" ) );
+	PlayerInputActorComponent = CreateDefaultSubobject<UPlayerInputActorComponent>( TEXT( "PlayerInputActorComponent" ) );
 	PlayerAbilitySystemComponent = CreateDefaultSubobject<UPlayerAbilitySystemComponent>( TEXT( "PlayerAbilitySystemComponent" ) );
 	TargetActorComponent = CreateDefaultSubobject<UTargetActorComponent>( TEXT( "TargetActorComponent" ) );
 	EquipmentActorComponent = CreateDefaultSubobject<UEquipmentActorComponent>( TEXT( "EquipmentActorComponent" ) );
@@ -57,7 +57,7 @@ void APlayerCharacter::BeginPlay()
 {
 	Super::BeginPlay();
 
-	PlayerAbilitySystemComponent->RegisterAbilitySet( AbilitySet );
+	PlayerAbilitySystemComponent->RegisterDefaultBranchSetInfo( DefaultBranchSetInfo );
 
 	APlayerController* PlayerController = Cast<APlayerController>( GetController() );
 	if( PlayerController == nullptr )
@@ -98,10 +98,10 @@ void APlayerCharacter::OnRep_PlayerState()
 
 void APlayerCharacter::HandlePressedAbilityInput( FGameplayTag InputTag )
 {
-	CharacterConditionActorComponent->PressedAbilityInputTag( InputTag );
+	PlayerInputActorComponent->AddInputInfo( InputTag );
 }
 
 void APlayerCharacter::PostBranchAction()
 {
-	CharacterConditionActorComponent->PostBranchAction();
+	PlayerInputActorComponent->PostBranchAction();
 }
