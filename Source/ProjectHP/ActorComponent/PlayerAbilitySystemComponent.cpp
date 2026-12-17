@@ -1,36 +1,106 @@
 ﻿#include "PlayerAbilitySystemComponent.h"
 
 #include "Character/GameplayAbility_Action.h"
+#include "Character/PlayerCharacter.h"
+#include "ActorComponent/PlayerInputActorComponent.h"
 
-void UPlayerAbilitySystemComponent::SetCurrentActionAbility( UGameplayAbility_Action* ActionAbility )
+void UPlayerAbilitySystemComponent::TickComponent( float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction )
 {
-	CurrentActionAbility = ActionAbility;
+	Super::TickComponent( DeltaTime, TickType, ThisTickFunction );
+
+	TryBranchActionAbility();
 }
 
-TArray<FGameplayAbilitySpecHandle> UPlayerAbilitySystemComponent::RegisterAbilitySet( const UActionAbilitySetDataAsset* AbilitySet )
+bool UPlayerAbilitySystemComponent::GetShouldTick() const
 {
-	TArray<FGameplayAbilitySpecHandle> AbilitySpecHandles;
+	return true;
+}
 
-	if( AbilitySet == nullptr )
-		return AbilitySpecHandles;
+void UPlayerAbilitySystemComponent::TryBranchActionAbility()
+{
+	const TSubclassOf<UGameplayAbility_Action> NextActionAbility = FindNextActionAbility();
+	if( NextActionAbility == nullptr )
+		return;
 
-	RootActionAbilitySet = AbilitySet;
+	const FGameplayAbilitySpec* NextAbilitySpec = FindAbilitySpecFromClass( NextActionAbility );
+	if( NextAbilitySpec == nullptr )
+		return;
+
+	TryActivateAbility( NextAbilitySpec->Handle );
+}
+
+TSubclassOf<UGameplayAbility_Action> UPlayerAbilitySystemComponent::FindNextActionAbility() const
+{
+	APlayerCharacter* PlayerCharacter = Cast<APlayerCharacter>( GetOwner() );
+	if( PlayerCharacter == nullptr )
+	{
+		MJ_ASSERT_DEV( "김민진", false, "PlayerCharacter가 없습니다." );
+		return nullptr;
+	}
+
+	if( DefaultBranchSetInfo == nullptr )
+	{
+		MJ_ASSERT_DEV( "김민진", false, "DefaultBranchSetInfo가 없습니다." );
+		return nullptr;
+	}
+
+	if( CurrentActionAbility.IsValid() && CurrentActionAbility->IsActive() )
+	{
+		return CurrentActionAbility->GetBranchList().FindBranchActionAbility( PlayerCharacter );
+	}
+	else
+	{
+		for( const FActionAbilityBranchInfo& BranchInfo : DefaultBranchSetInfo->BranchInfoList )
+		{
+			if( PlayerCharacter->GetPlayerInputActorComponent()->CheckHasInputTag( BranchInfo.InputTag ) && BranchInfo.ConditionTagRequirements.RequirementsMet( GetOwnedGameplayTags() ) )
+				return BranchInfo.NextActionAbility;
+		}
+	}
+
+	return nullptr;
+}
+
+void UPlayerAbilitySystemComponent::NotifyAbilityActivated( const FGameplayAbilitySpecHandle Handle, UGameplayAbility* Ability )
+{
+	Super::NotifyAbilityActivated( Handle, Ability );
+
+	if( UGameplayAbility_Action* ActionAbility = Cast<UGameplayAbility_Action>( Ability ) )
+		CurrentActionAbility = ActionAbility;
+}
+
+bool UPlayerAbilitySystemComponent::RegisterDefaultBranchSetInfo( const UActionAbilityBranchSetInfo* BranchSetInfo )
+{
+	if( BranchSetInfo == nullptr )
+		return false;
+
+	DefaultBranchSetInfo = BranchSetInfo;
 
 	if( IsOwnerActorAuthoritative() == false )
-		return AbilitySpecHandles;
+		return false;
 
-	RegisterAbilitySet_GiveBranchInfoList( AbilitySet->GetBranchInfoList(), AbilitySpecHandles );
+	TArray<FGameplayAbilitySpecHandle> AbilitySpecHandles;
+	for( const FActionAbilityBranchInfo& BranchInfo : DefaultBranchSetInfo->BranchInfoList )
+		GiveActionAbility( BranchInfo.NextActionAbility, AbilitySpecHandles );
 
-	return AbilitySpecHandles;
+	return true;
 }
 
-void UPlayerAbilitySystemComponent::RegisterAbilitySet_GiveBranchInfoList( const TArray<FActionAbilityBranchInfo>& BranchInfoList, TArray<FGameplayAbilitySpecHandle>& OutAbilitySpecHandles )
+void UPlayerAbilitySystemComponent::GiveBranchListActionAbility( const FActionBranchList& BranchList, TArray<FGameplayAbilitySpecHandle>& OutAbilitySpecHandles )
 {
-	for( const FActionAbilityBranchInfo& BranchInfo : BranchInfoList )
-		RegisterAbilitySet_GiveActionAbility( BranchInfo.NextActionAbility, OutAbilitySpecHandles );
+	for( const FActionAbilityBranchInfo& BranchInfo : BranchList.BranchInfoList )
+		GiveActionAbility( BranchInfo.NextActionAbility, OutAbilitySpecHandles );
+
+	for( const UActionAbilityBranchSetInfo* BranchSetInfo : BranchList.BranchSetInfoList )
+	{
+		if( BranchSetInfo == nullptr )
+			continue;
+
+		for( const FActionAbilityBranchInfo& BranchInfo : BranchSetInfo->BranchInfoList )
+			GiveActionAbility( BranchInfo.NextActionAbility, OutAbilitySpecHandles );
+	}
 }
 
-void UPlayerAbilitySystemComponent::RegisterAbilitySet_GiveActionAbility( const TSubclassOf<UGameplayAbility_Action>& ActionAbility, TArray<FGameplayAbilitySpecHandle>& OutAbilitySpecHandles )
+void UPlayerAbilitySystemComponent::GiveActionAbility( const TSubclassOf<UGameplayAbility_Action>& ActionAbility, TArray<FGameplayAbilitySpecHandle>& OutAbilitySpecHandles )
 {
 	if( ActionAbility == nullptr || FindAbilitySpecFromClass( ActionAbility ) != nullptr )
 		return;
@@ -38,41 +108,5 @@ void UPlayerAbilitySystemComponent::RegisterAbilitySet_GiveActionAbility( const 
 	OutAbilitySpecHandles.Add( GiveAbility( FGameplayAbilitySpec( ActionAbility, 1 ) ) );
 
 	const UGameplayAbility_Action* ActionAbilityDefault = ActionAbility->GetDefaultObject<UGameplayAbility_Action>();
-	RegisterAbilitySet_GiveBranchInfoList( ActionAbilityDefault->GetBranchInfoList(), OutAbilitySpecHandles );
-
-	for( const UActionAbilitySetDataAsset* BranchSet : ActionAbilityDefault->GetBranchSetList() )
-	{
-		if( BranchSet != nullptr )
-			RegisterAbilitySet_GiveBranchInfoList( BranchSet->GetBranchInfoList(), OutAbilitySpecHandles );
-	}
-}
-
-void UPlayerAbilitySystemComponent::RemoveAbilityList( const TArray<FGameplayAbilitySpecHandle>& AbilitySpecHandles )
-{
-	if( IsOwnerActorAuthoritative() == false )
-		return;
-
-	for( const FGameplayAbilitySpecHandle& AbilitySpecHandle : AbilitySpecHandles )
-		ClearAbility( AbilitySpecHandle );
-}
-
-bool UPlayerAbilitySystemComponent::TryBranchActionAbility( const FGameplayTag& InputTag )
-{
-	FGameplayTagContainer OwnedTagList;
-	GetOwnedGameplayTags( OwnedTagList );
-
-	TSubclassOf<UGameplayAbility_Action> NextActionAbility;
-	if( CurrentActionAbility.IsValid() && CurrentActionAbility->IsActive() )
-		NextActionAbility = CurrentActionAbility->FindBranchActionAbility( InputTag, OwnedTagList );
-	else if( RootActionAbilitySet != nullptr )
-		NextActionAbility = RootActionAbilitySet->FindBranchActionAbility( InputTag, OwnedTagList );
-
-	if( NextActionAbility == nullptr )
-		return false;
-
-	const FGameplayAbilitySpec* NextAbilitySpec = FindAbilitySpecFromClass( NextActionAbility );
-	if( NextAbilitySpec == nullptr )
-		return false;
-
-	return TryActivateAbility( NextAbilitySpec->Handle );
+	GiveBranchListActionAbility( ActionAbilityDefault->GetBranchList(), OutAbilitySpecHandles );
 }

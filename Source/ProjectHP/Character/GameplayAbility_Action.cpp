@@ -3,24 +3,7 @@
 #include "AbilitySystemComponent.h"
 #include "Abilities/Tasks/AbilityTask_PlayMontageAndWait.h"
 #include "Abilities/Tasks/AbilityTask_WaitGameplayEvent.h"
-#include "ActorComponent/PlayerAbilitySystemComponent.h"
 #include "Character/PlayerCharacter.h"
-
-bool FActionAbilityBranchInfo::IsBranchable( const FGameplayTag& BranchInputTag, const FGameplayTagContainer& OwnedTagList ) const
-{
-	return InputTag == BranchInputTag && ConditionTagRequirements.RequirementsMet( OwnedTagList );
-}
-
-TSubclassOf<UGameplayAbility_Action> UActionAbilitySetDataAsset::FindBranchActionAbility( const FGameplayTag& InputTag, const FGameplayTagContainer& OwnedTagList ) const
-{
-	for( const FActionAbilityBranchInfo& BranchInfo : BranchInfoList )
-	{
-		if( BranchInfo.IsBranchable( InputTag, OwnedTagList ) )
-			return BranchInfo.NextActionAbility;
-	}
-
-	return nullptr;
-}
 
 UGameplayAbility_Action::UGameplayAbility_Action()
 {
@@ -36,9 +19,6 @@ void UGameplayAbility_Action::ActivateAbility( const FGameplayAbilitySpecHandle 
 		return;
 	}
 
-	if( UPlayerAbilitySystemComponent* PlayerAbilitySystemComponent = Cast<UPlayerAbilitySystemComponent>( GetAbilitySystemComponentFromActorInfo() ) )
-		PlayerAbilitySystemComponent->SetCurrentActionAbility( this );
-
 	APlayerCharacter* PlayerCharacter = Cast<APlayerCharacter>( GetAvatarActorFromActorInfo() );
 	if( PlayerCharacter != nullptr )
 		PlayerCharacter->PostBranchAction();
@@ -49,27 +29,6 @@ void UGameplayAbility_Action::ActivateAbility( const FGameplayAbilitySpecHandle 
 	MontageTask->OnInterrupted.AddDynamic( this, &UGameplayAbility_Action::HandleMontageEnded );
 	MontageTask->OnCancelled.AddDynamic( this, &UGameplayAbility_Action::HandleMontageEnded );
 	MontageTask->ReadyForActivation();
-}
-
-TSubclassOf<UGameplayAbility_Action> UGameplayAbility_Action::FindBranchActionAbility( const FGameplayTag& InputTag, const FGameplayTagContainer& OwnedTagList ) const
-{
-	for( const FActionAbilityBranchInfo& BranchInfo : BranchInfoList )
-	{
-		if( BranchInfo.IsBranchable( InputTag, OwnedTagList ) )
-			return BranchInfo.NextActionAbility;
-	}
-
-	for( const UActionAbilitySetDataAsset* BranchSet : BranchSetList )
-	{
-		if( BranchSet == nullptr )
-			continue;
-
-		const TSubclassOf<UGameplayAbility_Action> NextActionAbility = BranchSet->FindBranchActionAbility( InputTag, OwnedTagList );
-		if( NextActionAbility != nullptr )
-			return NextActionAbility;
-	}
-
-	return nullptr;
 }
 
 void UGameplayAbility_Action::HandleMontageEnded()

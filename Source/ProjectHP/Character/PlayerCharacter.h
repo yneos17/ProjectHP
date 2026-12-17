@@ -8,14 +8,14 @@
 class UPlayerCameraPreset;
 class UInputMappingContext;
 class UInputConfigDataAsset;
-class UActionAbilitySetDataAsset;
+class UActionAbilityBranchSetInfo;
 class UCharacterEquipmentInfoDataAsset;
 
 class UTargetActorComponent;
 class UPlayerAbilitySystemComponent;
 class UCharacterAttributeSet;
 class UEquipmentActorComponent;
-class UCharacterConditionActorComponent;
+class UPlayerInputActorComponent;
 
 struct FGameplayTag;
 
@@ -44,8 +44,8 @@ public:
 	UEquipmentActorComponent* GetEquipmentActorComponent() { return EquipmentActorComponent; }
 	const UEquipmentActorComponent* GetEquipmentActorComponent() const { return EquipmentActorComponent; }
 
-	UCharacterConditionActorComponent* GetCharacterConditionActorComponent() { return CharacterConditionActorComponent; }
-	const UCharacterConditionActorComponent* GetCharacterConditionActorComponent() const { return CharacterConditionActorComponent; }
+	UPlayerInputActorComponent* GetPlayerInputActorComponent() { return PlayerInputActorComponent; }
+	const UPlayerInputActorComponent* GetPlayerInputActorComponent() const { return PlayerInputActorComponent; }
 
 	void PostBranchAction();
 
@@ -69,8 +69,8 @@ protected:
 	UPROPERTY( EditDefaultsOnly, Category = "Input" )
 	TObjectPtr<const UInputConfigDataAsset> InputConfig;
 
-	UPROPERTY( EditDefaultsOnly, BlueprintReadOnly, Category = "Ability" )
-	TObjectPtr<const UActionAbilitySetDataAsset> AbilitySet;
+	UPROPERTY( EditDefaultsOnly )
+	TObjectPtr<const UActionAbilityBranchSetInfo> DefaultBranchSetInfo;
 
 	UPROPERTY( EditDefaultsOnly )
 	TObjectPtr<const UCharacterEquipmentInfoDataAsset> CharacterEquipmentInfo;
@@ -83,7 +83,7 @@ private:
 	TObjectPtr<UCharacterAttributeSet> CharacterAttributeSet;
 
 	UPROPERTY()
-	TObjectPtr<UCharacterConditionActorComponent> CharacterConditionActorComponent;
+	TObjectPtr<UPlayerInputActorComponent> PlayerInputActorComponent;
 
 	UPROPERTY()
 	TObjectPtr<UPlayerAbilitySystemComponent> PlayerAbilitySystemComponent;

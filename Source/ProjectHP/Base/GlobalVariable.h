@@ -31,7 +31,7 @@ public:
 	UPROPERTY( Config, EditAnywhere, Category = "Input" )
 	int32 Input_CombinationMappingContextPriority = 100;
 	UPROPERTY( Config, EditAnywhere, Category = "Input" )
-	float Input_MaintainInputTime = 0.3f;
+	float Input_BufferdInputTime = 0.3f;
 #if WITH_EDITORONLY_DATA
 	UPROPERTY( Config, EditAnywhere, Category = "Input" )
 	int32 Input_EditorMappingContextPriority = 99;
