@@ -33,7 +33,6 @@ public:
 	virtual void BeginPlay() override;
 	virtual void PossessedBy( AController* NewController ) override;
 	virtual void UnPossessed() override;
-	virtual void OnRep_PlayerState() override;
 
 	UPlayerAbilitySystemComponent* GetPlayerAbilitySystemComponent() const { return PlayerAbilitySystemComponent; }
 	const UCharacterAttributeSet* GetCharacterAttributeSet() const { return CharacterAttributeSet; }

@@ -71,12 +71,9 @@ void UPlayerAbilitySystemComponent::NotifyAbilityActivated( const FGameplayAbili
 bool UPlayerAbilitySystemComponent::RegisterDefaultBranchSetInfo( const UActionAbilityBranchSetInfo* BranchSetInfo )
 {
 	if( BranchSetInfo == nullptr )
-		return false;
+ 		return false;
 
 	DefaultBranchSetInfo = BranchSetInfo;
-
-	if( IsOwnerActorAuthoritative() == false )
-		return false;
 
 	TArray<FGameplayAbilitySpecHandle> AbilitySpecHandles;
 	for( const FActionAbilityBranchInfo& BranchInfo : DefaultBranchSetInfo->BranchInfoList )
