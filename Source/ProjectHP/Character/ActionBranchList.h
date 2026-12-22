@@ -3,9 +3,9 @@
 #include "CoreMinimal.h"
 #include "GameplayTagContainer.h"
 #include "Engine/DataAsset.h"
-#include "GameplayEffectTypes.h"
 #include "ActionBranchList.generated.h"
 
+class UCondition;
 class UGameplayAbility_Action;
 class UActionAbilityBranchSetInfo;
 class APlayerCharacter;
@@ -15,11 +15,13 @@ struct FActionAbilityBranchInfo
 {
 	GENERATED_BODY()
 
+	bool CheckBranchable( const APlayerCharacter* PlayerCharacter ) const;
+
 	UPROPERTY( EditDefaultsOnly )
 	FGameplayTag InputTag;
 
-	UPROPERTY( EditDefaultsOnly )
-	FGameplayTagRequirements ConditionTagRequirements;
+	UPROPERTY( EditDefaultsOnly, Instanced )
+	TObjectPtr<UCondition> Condition;
 
 	UPROPERTY( EditDefaultsOnly )
 	TSubclassOf<UGameplayAbility_Action> NextActionAbility;

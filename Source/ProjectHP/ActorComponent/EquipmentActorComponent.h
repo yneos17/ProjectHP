@@ -39,6 +39,7 @@ public:
 	bool Equip( const UEquipmentItemDataAsset* EquipmentItemDataAsset );
 	bool Unequip( const UEquipmentItemDataAsset* EquipmentItemDataAsset );
 	bool CheckEquipable( const UEquipmentItemDataAsset* EquipmentItemDataAsset ) const;
+	bool CheckEquippedType( const FGameplayTag& EquipmentTypeTag ) const;
 	const UEquipmentItemDataAsset* FindEquipmentBySlot( const FGameplayTag& SlotTag ) const;
 
 protected:

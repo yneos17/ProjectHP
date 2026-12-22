@@ -2,7 +2,6 @@
 
 #include "Character/GameplayAbility_Action.h"
 #include "Character/PlayerCharacter.h"
-#include "ActorComponent/PlayerInputActorComponent.h"
 
 void UPlayerAbilitySystemComponent::TickComponent( float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction )
 {
@@ -52,7 +51,7 @@ TSubclassOf<UGameplayAbility_Action> UPlayerAbilitySystemComponent::FindNextActi
 	{
 		for( const FActionAbilityBranchInfo& BranchInfo : DefaultBranchSetInfo->BranchInfoList )
 		{
-			if( PlayerCharacter->GetPlayerInputActorComponent()->CheckHasInputTag( BranchInfo.InputTag ) && BranchInfo.ConditionTagRequirements.RequirementsMet( GetOwnedGameplayTags() ) )
+			if( BranchInfo.CheckBranchable( PlayerCharacter ) )
 				return BranchInfo.NextActionAbility;
 		}
 	}

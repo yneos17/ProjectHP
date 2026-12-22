@@ -67,6 +67,17 @@ bool UEquipmentActorComponent::CheckEquipable( const UEquipmentItemDataAsset* Eq
 	return false;
 }
 
+bool UEquipmentActorComponent::CheckEquippedType( const FGameplayTag& EquipmentTypeTag ) const
+{
+	for( const FEquippedInfo& EquippedInfo : EquippedInfoList )
+	{
+		if( EquippedInfo.EquipmentItemDataAsset != nullptr && EquippedInfo.EquipmentItemDataAsset->EquipmentTypeTag.MatchesTag( EquipmentTypeTag ) )
+			return true;
+	}
+
+	return false;
+}
+
 const UEquipmentItemDataAsset* UEquipmentActorComponent::FindEquipmentBySlot( const FGameplayTag& SlotTag ) const
 {
 	const FEquippedInfo* EquippedInfo = FindEquippedInfo( SlotTag );
