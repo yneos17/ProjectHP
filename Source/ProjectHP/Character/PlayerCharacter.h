@@ -12,7 +12,6 @@ class UActionAbilityBranchSetInfo;
 
 class UTargetActorComponent;
 class UPlayerAbilitySystemComponent;
-class UCharacterAttributeSet;
 class UPlayerInputActorComponent;
 
 struct FGameplayTag;
@@ -34,7 +33,6 @@ public:
 
 	virtual UAbilitySystemComponent* GetAbilitySystemComponent() const override;
 
-	const UCharacterAttributeSet* GetCharacterAttributeSet() const { return CharacterAttributeSet; }
 
 	UTargetActorComponent* GetTargetActorComponent() { return TargetActorComponent; }
 	const UTargetActorComponent* GetTargetActorComponent() const { return TargetActorComponent; }
@@ -69,9 +67,6 @@ private:
 	void HandlePressedAbilityInput( FGameplayTag InputTag );
 
 private:
-	UPROPERTY()
-	TObjectPtr<UCharacterAttributeSet> CharacterAttributeSet;
-
 	UPROPERTY()
 	TObjectPtr<UPlayerInputActorComponent> PlayerInputActorComponent;
 

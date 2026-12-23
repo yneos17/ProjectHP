@@ -5,7 +5,9 @@
 #include "GameCharacter.generated.h"
 
 class UAbilitySystemComponent;
+class UCharacterAttributeSet;
 class UCharacterEquipmentInfoDataAsset;
+class UCharacterStatDataAsset;
 class UEquipmentActorComponent;
 
 UCLASS()
@@ -16,7 +18,10 @@ class PROJECTHP_API AGameCharacter : public ACharacter
 public:
 	AGameCharacter();
 
+	virtual void BeginPlay() override;
 	virtual UAbilitySystemComponent* GetAbilitySystemComponent() const { return nullptr; }
+
+	const UCharacterAttributeSet* GetCharacterAttributeSet() const { return CharacterAttributeSet; }
 
 	UEquipmentActorComponent* GetEquipmentActorComponent() { return EquipmentActorComponent; }
 	const UEquipmentActorComponent* GetEquipmentActorComponent() const { return EquipmentActorComponent; }
@@ -28,9 +33,18 @@ public:
 
 protected:
 	UPROPERTY( EditDefaultsOnly )
+	TObjectPtr<const UCharacterStatDataAsset> CharacterStat;
+
+	UPROPERTY( EditDefaultsOnly )
 	TObjectPtr<const UCharacterEquipmentInfoDataAsset> CharacterEquipmentInfo;
 
 private:
+	void InitCharacterStat();
+
+private:
+	UPROPERTY()
+	TObjectPtr<UCharacterAttributeSet> CharacterAttributeSet;
+
 	UPROPERTY()
 	TObjectPtr<UEquipmentActorComponent> EquipmentActorComponent;
 };

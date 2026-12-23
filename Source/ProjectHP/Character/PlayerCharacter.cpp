@@ -18,13 +18,10 @@
 #include "ActorComponent/TargetActorComponent.h"
 #include "ActorComponent/PlayerAbilitySystemComponent.h"
 #include "ActorComponent/PlayerInputActorComponent.h"
-#include "Character/CharacterAttributeSet.h"
 
 APlayerCharacter::APlayerCharacter()
 {
 	PrimaryActorTick.bCanEverTick = true;
-
-	CharacterAttributeSet = CreateDefaultSubobject<UCharacterAttributeSet>( TEXT( "CharacterAttributeSet" ) );
 
 	PlayerInputActorComponent = CreateDefaultSubobject<UPlayerInputActorComponent>( TEXT( "PlayerInputActorComponent" ) );
 	PlayerAbilitySystemComponent = CreateDefaultSubobject<UPlayerAbilitySystemComponent>( TEXT( "PlayerAbilitySystemComponent" ) );
