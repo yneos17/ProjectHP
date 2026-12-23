@@ -9,12 +9,10 @@ class UPlayerCameraPreset;
 class UInputMappingContext;
 class UInputConfigDataAsset;
 class UActionAbilityBranchSetInfo;
-class UCharacterEquipmentInfoDataAsset;
 
 class UTargetActorComponent;
 class UPlayerAbilitySystemComponent;
 class UCharacterAttributeSet;
-class UEquipmentActorComponent;
 class UPlayerInputActorComponent;
 
 struct FGameplayTag;
@@ -41,15 +39,10 @@ public:
 	UTargetActorComponent* GetTargetActorComponent() { return TargetActorComponent; }
 	const UTargetActorComponent* GetTargetActorComponent() const { return TargetActorComponent; }
 
-	UEquipmentActorComponent* GetEquipmentActorComponent() { return EquipmentActorComponent; }
-	const UEquipmentActorComponent* GetEquipmentActorComponent() const { return EquipmentActorComponent; }
-
 	UPlayerInputActorComponent* GetPlayerInputActorComponent() { return PlayerInputActorComponent; }
 	const UPlayerInputActorComponent* GetPlayerInputActorComponent() const { return PlayerInputActorComponent; }
 
 	void PostBranchAction();
-
-	const UCharacterEquipmentInfoDataAsset* GetCharacterEquipmentInfo() const { return CharacterEquipmentInfo; }
 
 	void ToggleLockOn(); // MJTODO Test
 
@@ -72,9 +65,6 @@ protected:
 	UPROPERTY( EditDefaultsOnly )
 	TObjectPtr<const UActionAbilityBranchSetInfo> DefaultBranchSetInfo;
 
-	UPROPERTY( EditDefaultsOnly )
-	TObjectPtr<const UCharacterEquipmentInfoDataAsset> CharacterEquipmentInfo;
-
 private:
 	void HandlePressedAbilityInput( FGameplayTag InputTag );
 
@@ -90,7 +80,4 @@ private:
 
 	UPROPERTY()
 	TObjectPtr<UTargetActorComponent> TargetActorComponent;
-
-	UPROPERTY()
-	TObjectPtr<UEquipmentActorComponent> EquipmentActorComponent;
 };

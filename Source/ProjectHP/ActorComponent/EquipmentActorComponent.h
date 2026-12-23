@@ -6,9 +6,7 @@
 #include "GameplayTagContainer.h"
 #include "EquipmentActorComponent.generated.h"
 
-class UCharacterEquipmentInfoDataAsset;
 class UEquipmentItemDataAsset;
-class UAbilitySystemComponent;
 class UStaticMeshComponent;
 
 USTRUCT()
@@ -46,9 +44,6 @@ protected:
 	virtual void InitializeComponent() override;
 
 private:
-	UAbilitySystemComponent* GetAbilitySystemComponent() const;
-	const UCharacterEquipmentInfoDataAsset* GetCharacterEquipmentInfo() const;
-
 	FEquippedInfo* FindEquippedInfo( const FGameplayTag& SlotTag );
 	const FEquippedInfo* FindEquippedInfo( const FGameplayTag& SlotTag ) const;
 

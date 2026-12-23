@@ -16,7 +16,6 @@
 #include "Character/PlayerCharacterController.h"
 #include "Character/InputConfigDataAsset.h"
 #include "ActorComponent/TargetActorComponent.h"
-#include "ActorComponent/EquipmentActorComponent.h"
 #include "ActorComponent/PlayerAbilitySystemComponent.h"
 #include "ActorComponent/PlayerInputActorComponent.h"
 #include "Character/CharacterAttributeSet.h"
@@ -30,7 +29,6 @@ APlayerCharacter::APlayerCharacter()
 	PlayerInputActorComponent = CreateDefaultSubobject<UPlayerInputActorComponent>( TEXT( "PlayerInputActorComponent" ) );
 	PlayerAbilitySystemComponent = CreateDefaultSubobject<UPlayerAbilitySystemComponent>( TEXT( "PlayerAbilitySystemComponent" ) );
 	TargetActorComponent = CreateDefaultSubobject<UTargetActorComponent>( TEXT( "TargetActorComponent" ) );
-	EquipmentActorComponent = CreateDefaultSubobject<UEquipmentActorComponent>( TEXT( "EquipmentActorComponent" ) );
 }
 
 void APlayerCharacter::Tick(float DeltaTime)

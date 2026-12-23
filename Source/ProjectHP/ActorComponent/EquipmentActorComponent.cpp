@@ -2,7 +2,7 @@
 
 #include "AbilitySystemComponent.h"
 #include "Character/CharacterEquipmentInfoDataAsset.h"
-#include "Character/PlayerCharacter.h"
+#include "Character/GameCharacter.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "GameplayEffect.h"
@@ -52,7 +52,8 @@ bool UEquipmentActorComponent::Unequip( const UEquipmentItemDataAsset* Equipment
 
 bool UEquipmentActorComponent::CheckEquipable( const UEquipmentItemDataAsset* EquipmentItemDataAsset ) const
 {
-	const UCharacterEquipmentInfoDataAsset* CharacterEquipmentInfo = GetCharacterEquipmentInfo();
+	const AGameCharacter* OwnerCharacter = GetOwner<AGameCharacter>();
+	const UCharacterEquipmentInfoDataAsset* CharacterEquipmentInfo = OwnerCharacter != nullptr ? OwnerCharacter->GetCharacterEquipmentInfo() : nullptr;
 	if( CharacterEquipmentInfo == nullptr || EquipmentItemDataAsset == nullptr || FindEquippedInfo( EquipmentItemDataAsset->EquipSlotTag ) == nullptr )
 		return false;
 
@@ -88,25 +89,14 @@ void UEquipmentActorComponent::InitializeComponent()
 {
 	Super::InitializeComponent();
 
-	const UCharacterEquipmentInfoDataAsset* CharacterEquipmentInfo = GetCharacterEquipmentInfo();
+	const AGameCharacter* OwnerCharacter = GetOwner<AGameCharacter>();
+	const UCharacterEquipmentInfoDataAsset* CharacterEquipmentInfo = OwnerCharacter != nullptr ? OwnerCharacter->GetCharacterEquipmentInfo() : nullptr;
 	if( CharacterEquipmentInfo == nullptr )
 		return;
 
 	EquippedInfoList.SetNum( CharacterEquipmentInfo->SlotTagList.Num() );
 	for( int32 SlotIndex = 0; SlotIndex < EquippedInfoList.Num(); ++SlotIndex )
 		EquippedInfoList[SlotIndex].SlotTag = CharacterEquipmentInfo->SlotTagList[SlotIndex];
-}
-
-UAbilitySystemComponent* UEquipmentActorComponent::GetAbilitySystemComponent() const
-{
-	const APlayerCharacter* OwnerPlayerCharacter = Cast<APlayerCharacter>( GetOwner() );
-	return OwnerPlayerCharacter != nullptr ? OwnerPlayerCharacter->GetAbilitySystemComponent() : nullptr;
-}
-
-const UCharacterEquipmentInfoDataAsset* UEquipmentActorComponent::GetCharacterEquipmentInfo() const
-{
-	const APlayerCharacter* OwnerPlayerCharacter = Cast<APlayerCharacter>( GetOwner() );
-	return OwnerPlayerCharacter != nullptr ? OwnerPlayerCharacter->GetCharacterEquipmentInfo() : nullptr;
 }
 
 FEquippedInfo* UEquipmentActorComponent::FindEquippedInfo( const FGameplayTag& SlotTag )
@@ -133,7 +123,8 @@ const FEquippedInfo* UEquipmentActorComponent::FindEquippedInfo( const FGameplay
 
 void UEquipmentActorComponent::Equip_AddEquipmentTypeTag( const UEquipmentItemDataAsset* EquipmentItemDataAsset )
 {
-	UAbilitySystemComponent* AbilitySystemComponent = GetAbilitySystemComponent();
+	const AGameCharacter* OwnerCharacter = GetOwner<AGameCharacter>();
+	UAbilitySystemComponent* AbilitySystemComponent = OwnerCharacter != nullptr ? OwnerCharacter->GetAbilitySystemComponent() : nullptr;
 	if( AbilitySystemComponent == nullptr )
 		return;
 
@@ -142,7 +133,8 @@ void UEquipmentActorComponent::Equip_AddEquipmentTypeTag( const UEquipmentItemDa
 
 void UEquipmentActorComponent::Unequip_RemoveEquipmentTypeTag( const UEquipmentItemDataAsset* EquipmentItemDataAsset )
 {
-	UAbilitySystemComponent* AbilitySystemComponent = GetAbilitySystemComponent();
+	const AGameCharacter* OwnerCharacter = GetOwner<AGameCharacter>();
+	UAbilitySystemComponent* AbilitySystemComponent = OwnerCharacter != nullptr ? OwnerCharacter->GetAbilitySystemComponent() : nullptr;
 	if( AbilitySystemComponent == nullptr )
 		return;
 
@@ -155,7 +147,8 @@ void UEquipmentActorComponent::Equip_ApplyStatEffect( FEquippedInfo& EquippedInf
 	if( StatList.IsEmpty() )
 		return;
 
-	UAbilitySystemComponent* AbilitySystemComponent = GetAbilitySystemComponent();
+	const AGameCharacter* OwnerCharacter = GetOwner<AGameCharacter>();
+	UAbilitySystemComponent* AbilitySystemComponent = OwnerCharacter != nullptr ? OwnerCharacter->GetAbilitySystemComponent() : nullptr;
 	if( AbilitySystemComponent == nullptr )
 		return;
 
@@ -177,7 +170,8 @@ void UEquipmentActorComponent::Equip_ApplyStatEffect( FEquippedInfo& EquippedInf
 
 void UEquipmentActorComponent::Unequip_RemoveStatEffect( FEquippedInfo& EquippedInfo )
 {
-	UAbilitySystemComponent* AbilitySystemComponent = GetAbilitySystemComponent();
+	const AGameCharacter* OwnerCharacter = GetOwner<AGameCharacter>();
+	UAbilitySystemComponent* AbilitySystemComponent = OwnerCharacter != nullptr ? OwnerCharacter->GetAbilitySystemComponent() : nullptr;
 	if( AbilitySystemComponent == nullptr )
 		return;
 
@@ -191,7 +185,7 @@ void UEquipmentActorComponent::Equip_AttachEquipmentMesh( FEquippedInfo& Equippe
 	if( MeshInfo.StaticMesh == nullptr )
 		return;
 
-	APlayerCharacter* OwnerCharacter = Cast<APlayerCharacter>( GetOwner() );
+	AGameCharacter* OwnerCharacter = GetOwner<AGameCharacter>();
 	if( OwnerCharacter == nullptr )
 		return;
 
