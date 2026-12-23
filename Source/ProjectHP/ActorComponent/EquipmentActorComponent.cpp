@@ -1,6 +1,6 @@
 ﻿#include "ActorComponent/EquipmentActorComponent.h"
 
-#include "ActorComponent/PlayerAbilitySystemComponent.h"
+#include "AbilitySystemComponent.h"
 #include "Character/CharacterEquipmentInfoDataAsset.h"
 #include "Character/PlayerCharacter.h"
 #include "Components/SkeletalMeshComponent.h"
@@ -97,10 +97,10 @@ void UEquipmentActorComponent::InitializeComponent()
 		EquippedInfoList[SlotIndex].SlotTag = CharacterEquipmentInfo->SlotTagList[SlotIndex];
 }
 
-UPlayerAbilitySystemComponent* UEquipmentActorComponent::GetPlayerAbilitySystemComponent() const
+UAbilitySystemComponent* UEquipmentActorComponent::GetAbilitySystemComponent() const
 {
 	const APlayerCharacter* OwnerPlayerCharacter = Cast<APlayerCharacter>( GetOwner() );
-	return OwnerPlayerCharacter != nullptr ? OwnerPlayerCharacter->GetPlayerAbilitySystemComponent() : nullptr;
+	return OwnerPlayerCharacter != nullptr ? OwnerPlayerCharacter->GetAbilitySystemComponent() : nullptr;
 }
 
 const UCharacterEquipmentInfoDataAsset* UEquipmentActorComponent::GetCharacterEquipmentInfo() const
@@ -133,20 +133,20 @@ const FEquippedInfo* UEquipmentActorComponent::FindEquippedInfo( const FGameplay
 
 void UEquipmentActorComponent::Equip_AddEquipmentTypeTag( const UEquipmentItemDataAsset* EquipmentItemDataAsset )
 {
-	UPlayerAbilitySystemComponent* PlayerAbilitySystemComponent = GetPlayerAbilitySystemComponent();
-	if( PlayerAbilitySystemComponent == nullptr )
+	UAbilitySystemComponent* AbilitySystemComponent = GetAbilitySystemComponent();
+	if( AbilitySystemComponent == nullptr )
 		return;
 
-	PlayerAbilitySystemComponent->AddLooseGameplayTag( EquipmentItemDataAsset->EquipmentTypeTag );
+	AbilitySystemComponent->AddLooseGameplayTag( EquipmentItemDataAsset->EquipmentTypeTag );
 }
 
 void UEquipmentActorComponent::Unequip_RemoveEquipmentTypeTag( const UEquipmentItemDataAsset* EquipmentItemDataAsset )
 {
-	UPlayerAbilitySystemComponent* PlayerAbilitySystemComponent = GetPlayerAbilitySystemComponent();
-	if( PlayerAbilitySystemComponent == nullptr )
+	UAbilitySystemComponent* AbilitySystemComponent = GetAbilitySystemComponent();
+	if( AbilitySystemComponent == nullptr )
 		return;
 
-	PlayerAbilitySystemComponent->RemoveLooseGameplayTag( EquipmentItemDataAsset->EquipmentTypeTag );
+	AbilitySystemComponent->RemoveLooseGameplayTag( EquipmentItemDataAsset->EquipmentTypeTag );
 }
 
 void UEquipmentActorComponent::Equip_ApplyStatEffect( FEquippedInfo& EquippedInfo )
@@ -155,14 +155,14 @@ void UEquipmentActorComponent::Equip_ApplyStatEffect( FEquippedInfo& EquippedInf
 	if( StatList.IsEmpty() )
 		return;
 
-	UPlayerAbilitySystemComponent* PlayerAbilitySystemComponent = GetPlayerAbilitySystemComponent();
-	if( PlayerAbilitySystemComponent == nullptr )
+	UAbilitySystemComponent* AbilitySystemComponent = GetAbilitySystemComponent();
+	if( AbilitySystemComponent == nullptr )
 		return;
 
-	FGameplayEffectContextHandle EffectContext = PlayerAbilitySystemComponent->MakeEffectContext();
+	FGameplayEffectContextHandle EffectContext = AbilitySystemComponent->MakeEffectContext();
 	EffectContext.AddSourceObject( EquippedInfo.EquipmentItemDataAsset );
 
-	const FGameplayEffectSpecHandle EffectSpec = PlayerAbilitySystemComponent->MakeOutgoingSpec( UEquipmentStatGameplayEffect::StaticClass(), 1.0f, EffectContext );
+	const FGameplayEffectSpecHandle EffectSpec = AbilitySystemComponent->MakeOutgoingSpec( UEquipmentStatGameplayEffect::StaticClass(), 1.0f, EffectContext );
 	if( EffectSpec.IsValid() == false )
 		return;
 
@@ -172,16 +172,16 @@ void UEquipmentActorComponent::Equip_ApplyStatEffect( FEquippedInfo& EquippedInf
 	for( const FEquipmentStat& Stat : StatList )
 		EffectSpec.Data->SetSetByCallerMagnitude( UEquipmentStatGameplayEffect::GetSetByCallerName( Stat.Attribute ), Stat.Value );
 
-	EquippedInfo.StatEffectHandle = PlayerAbilitySystemComponent->ApplyGameplayEffectSpecToSelf( *EffectSpec.Data );
+	EquippedInfo.StatEffectHandle = AbilitySystemComponent->ApplyGameplayEffectSpecToSelf( *EffectSpec.Data );
 }
 
 void UEquipmentActorComponent::Unequip_RemoveStatEffect( FEquippedInfo& EquippedInfo )
 {
-	UPlayerAbilitySystemComponent* PlayerAbilitySystemComponent = GetPlayerAbilitySystemComponent();
-	if( PlayerAbilitySystemComponent == nullptr )
+	UAbilitySystemComponent* AbilitySystemComponent = GetAbilitySystemComponent();
+	if( AbilitySystemComponent == nullptr )
 		return;
 
-	PlayerAbilitySystemComponent->RemoveActiveGameplayEffect( EquippedInfo.StatEffectHandle );
+	AbilitySystemComponent->RemoveActiveGameplayEffect( EquippedInfo.StatEffectHandle );
 	EquippedInfo.StatEffectHandle.Invalidate();
 }
 

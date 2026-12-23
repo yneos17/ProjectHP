@@ -8,7 +8,6 @@
 struct FInputActionValue;
 class UInputConfigDataAsset;
 class UInputMappingContext;
-class UPlayerAbilitySystemComponent;
 
 UCLASS()
 class PROJECTHP_API APlayerCharacterController : public APlayerController
@@ -24,8 +23,6 @@ public:
 	virtual void SetPawn( APawn* InPawn ) override;
 
 	virtual void UpdateRotation( float DeltaTime ) override;
-
-	UPlayerAbilitySystemComponent* GetPlayerAbilitySystemComponent() const;
 
 	void HandleMoveInput( const FInputActionValue& Value );
 	void HandleJumpStart( const FInputActionValue& Value );

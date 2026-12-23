@@ -12,6 +12,8 @@ class PROJECTHP_API ANonPlayerCharacter : public AGameCharacter
 public:
 	ANonPlayerCharacter();
 
+	virtual UAbilitySystemComponent* GetAbilitySystemComponent() const override { return AbilitySystemComponent; }
+
 protected:
 	virtual void BeginPlay() override;
 
@@ -30,6 +32,9 @@ protected:
 	float MoveSpeed = 300.0f; // MJTODO Test
 
 private:
+	UPROPERTY()
+	TObjectPtr<UAbilitySystemComponent> AbilitySystemComponent;
+
 	FVector TestMoveStartLocation;
 	FVector TestMoveStartForwardVector;
 	FVector TestMoveStartRightVector;

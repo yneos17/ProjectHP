@@ -1,9 +1,12 @@
 ﻿#include "Character/NonPlayerCharacter.h"
+#include "AbilitySystemComponent.h"
 #include "GameFramework/CharacterMovementComponent.h"
 
 ANonPlayerCharacter::ANonPlayerCharacter()
 {
 	PrimaryActorTick.bCanEverTick = true;
+
+	AbilitySystemComponent = CreateDefaultSubobject<UAbilitySystemComponent>( TEXT( "AbilitySystemComponent" ) );
 
 	bUseControllerRotationYaw = false;
 	if( UCharacterMovementComponent* MoveComp = GetCharacterMovement() )

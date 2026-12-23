@@ -34,7 +34,8 @@ public:
 	virtual void PossessedBy( AController* NewController ) override;
 	virtual void UnPossessed() override;
 
-	UPlayerAbilitySystemComponent* GetPlayerAbilitySystemComponent() const { return PlayerAbilitySystemComponent; }
+	virtual UAbilitySystemComponent* GetAbilitySystemComponent() const override;
+
 	const UCharacterAttributeSet* GetCharacterAttributeSet() const { return CharacterAttributeSet; }
 
 	UTargetActorComponent* GetTargetActorComponent() { return TargetActorComponent; }

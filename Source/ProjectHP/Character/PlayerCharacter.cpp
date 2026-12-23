@@ -89,6 +89,11 @@ void APlayerCharacter::UnPossessed()
 	PlayerAbilitySystemComponent->RefreshAbilityActorInfo();
 }
 
+UAbilitySystemComponent* APlayerCharacter::GetAbilitySystemComponent() const
+{
+	return PlayerAbilitySystemComponent;
+}
+
 void APlayerCharacter::HandlePressedAbilityInput( FGameplayTag InputTag )
 {
 	PlayerInputActorComponent->AddInputInfo( InputTag );

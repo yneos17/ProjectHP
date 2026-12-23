@@ -1,7 +1,7 @@
 ﻿#include "Condition.h"
 
 #include "ActorComponent/EquipmentActorComponent.h"
-#include "ActorComponent/PlayerAbilitySystemComponent.h"
+#include "AbilitySystemComponent.h"
 #include "Character/PlayerCharacter.h"
 
 EConditionResult UCondition_And::CheckCondition( const AActor* OwnerActor ) const
@@ -70,7 +70,7 @@ EConditionResult UCondition_Tag::CheckCondition( const AActor* OwnerActor ) cons
 		return EConditionResult::Error;
 	}
 
-	return PlayerCharacter->GetPlayerAbilitySystemComponent()->HasMatchingGameplayTag( Tag ) ? EConditionResult::True : EConditionResult::False;
+	return PlayerCharacter->GetAbilitySystemComponent()->HasMatchingGameplayTag( Tag ) ? EConditionResult::True : EConditionResult::False;
 }
 
 EConditionResult UCondition_EquipType::CheckCondition( const AActor* OwnerActor ) const

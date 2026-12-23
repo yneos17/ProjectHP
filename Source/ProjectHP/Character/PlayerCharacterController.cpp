@@ -1,7 +1,7 @@
 ﻿#include "Character/PlayerCharacterController.h"
 #include "Character/PlayerCharacter.h"
 #include "Character/InputConfigDataAsset.h"
-#include "PlayerAbilitySystemComponent.h"
+#include "AbilitySystemComponent.h"
 #include "Camera/PlayerCameraModeManager.h"
 #include "GameFramework/Character.h"
 #include "Components/InputComponent.h"
@@ -85,12 +85,6 @@ void APlayerCharacterController::SetPawn( APawn* InPawn )
 	ApplyCharacterDefaultCameraPreset( InPawn );
 }
 
-UPlayerAbilitySystemComponent* APlayerCharacterController::GetPlayerAbilitySystemComponent() const
-{
-	const APlayerCharacter* PlayerCharacter = GetPawn<APlayerCharacter>();
-	return PlayerCharacter != nullptr ? PlayerCharacter->GetPlayerAbilitySystemComponent() : nullptr;
-}
-
 void APlayerCharacterController::UpdateRotation( float DeltaTime )
 {
 	if( APlayerCameraModeManager* PlayerCameraModeManager = Cast<APlayerCameraModeManager>( PlayerCameraManager ) )
@@ -104,11 +98,11 @@ void APlayerCharacterController::UpdateRotation( float DeltaTime )
 
 void APlayerCharacterController::HandleMoveInput( const FInputActionValue& Value )
 {
-	ACharacter* MyCharacter = GetCharacter();
+	AGameCharacter* MyCharacter = GetPawn<AGameCharacter>();
 	if( MyCharacter == nullptr )
 		return;
 
-	const UPlayerAbilitySystemComponent* AbilitySystemComponent = GetPlayerAbilitySystemComponent();
+	const UAbilitySystemComponent* AbilitySystemComponent = MyCharacter->GetAbilitySystemComponent();
 	if( AbilitySystemComponent && AbilitySystemComponent->HasMatchingGameplayTag( TAG_State_MoveBlock ) )
 		return;
 
@@ -123,11 +117,11 @@ void APlayerCharacterController::HandleMoveInput( const FInputActionValue& Value
 
 void APlayerCharacterController::HandleJumpStart( const FInputActionValue& Value )
 {
-	ACharacter* MyCharacter = GetCharacter();
+	AGameCharacter* MyCharacter = GetPawn<AGameCharacter>();
 	if( MyCharacter == nullptr )
 		return;
 
-	const UPlayerAbilitySystemComponent* AbilitySystemComponent = GetPlayerAbilitySystemComponent();
+	const UAbilitySystemComponent* AbilitySystemComponent = MyCharacter->GetAbilitySystemComponent();
 	if( AbilitySystemComponent && AbilitySystemComponent->HasMatchingGameplayTag( TAG_State_MoveBlock ) )
 		return;
 
@@ -136,11 +130,11 @@ void APlayerCharacterController::HandleJumpStart( const FInputActionValue& Value
 
 void APlayerCharacterController::HandleJumpStop( const FInputActionValue& Value )
 {
-	ACharacter* MyCharacter = GetCharacter();
+	AGameCharacter* MyCharacter = GetPawn<AGameCharacter>();
 	if( MyCharacter == nullptr )
 		return;
 
-	const UPlayerAbilitySystemComponent* AbilitySystemComponent = GetPlayerAbilitySystemComponent();
+	const UAbilitySystemComponent* AbilitySystemComponent = MyCharacter->GetAbilitySystemComponent();
 	if( AbilitySystemComponent && AbilitySystemComponent->HasMatchingGameplayTag( TAG_State_MoveBlock ) )
 		return;
 

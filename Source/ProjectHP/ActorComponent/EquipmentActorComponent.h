@@ -8,7 +8,7 @@
 
 class UCharacterEquipmentInfoDataAsset;
 class UEquipmentItemDataAsset;
-class UPlayerAbilitySystemComponent;
+class UAbilitySystemComponent;
 class UStaticMeshComponent;
 
 USTRUCT()
@@ -46,7 +46,7 @@ protected:
 	virtual void InitializeComponent() override;
 
 private:
-	UPlayerAbilitySystemComponent* GetPlayerAbilitySystemComponent() const;
+	UAbilitySystemComponent* GetAbilitySystemComponent() const;
 	const UCharacterEquipmentInfoDataAsset* GetCharacterEquipmentInfo() const;
 
 	FEquippedInfo* FindEquippedInfo( const FGameplayTag& SlotTag );
