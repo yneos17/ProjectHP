@@ -36,4 +36,9 @@ public:
 	UPROPERTY( Config, EditAnywhere, Category = "Input" )
 	int32 Input_EditorMappingContextPriority = 99;
 #endif
+
+#if WITH_EDITORONLY_DATA
+	UPROPERTY( Config, EditAnywhere, Category = "Attack" )
+	bool Attack_DebugDrawAttackRange = false;
+#endif
 };

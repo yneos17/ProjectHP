@@ -5,6 +5,7 @@
 #include "GameCharacter.generated.h"
 
 class UAbilitySystemComponent;
+class UAttackActorComponent;
 class UCharacterAttributeSet;
 class UCharacterEquipmentInfoDataAsset;
 class UCharacterStatDataAsset;
@@ -23,10 +24,15 @@ public:
 
 	const UCharacterAttributeSet* GetCharacterAttributeSet() const { return CharacterAttributeSet; }
 
+	UAttackActorComponent* GetAttackActorComponent() { return AttackActorComponent; }
+	const UAttackActorComponent* GetAttackActorComponent() const { return AttackActorComponent; }
+
 	UEquipmentActorComponent* GetEquipmentActorComponent() { return EquipmentActorComponent; }
 	const UEquipmentActorComponent* GetEquipmentActorComponent() const { return EquipmentActorComponent; }
 
 	const UCharacterEquipmentInfoDataAsset* GetCharacterEquipmentInfo() const { return CharacterEquipmentInfo; }
+
+	void AttackReact( AGameCharacter* TargetCharacter, const float DamageRate );
 
 	FVector GetActorTopLocation() const;
 	FVector GetActorBottomLocation() const;
@@ -40,10 +46,14 @@ protected:
 
 private:
 	void InitCharacterStat();
+	void AttackReact_ApplyDamage( AGameCharacter* TargetCharacter, const float DamageRate );
 
 private:
 	UPROPERTY()
 	TObjectPtr<UCharacterAttributeSet> CharacterAttributeSet;
+
+	UPROPERTY()
+	TObjectPtr<UAttackActorComponent> AttackActorComponent;
 
 	UPROPERTY()
 	TObjectPtr<UEquipmentActorComponent> EquipmentActorComponent;

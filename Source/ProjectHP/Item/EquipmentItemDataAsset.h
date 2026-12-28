@@ -7,6 +7,7 @@
 #include "Item/ItemDataAsset.h"
 #include "EquipmentItemDataAsset.generated.h"
 
+class UAttackPartInfoDataAsset;
 class UStaticMesh;
 
 UCLASS()
@@ -48,6 +49,19 @@ struct FEquipmentMeshInfo
 };
 
 UCLASS()
+class PROJECTHP_API UEquipmentItemTypeInfoDataAsset : public UDataAsset
+{
+	GENERATED_BODY()
+
+public:
+	UPROPERTY( EditDefaultsOnly, meta = ( Categories = "Equipment.Type" ) )
+	FGameplayTag EquipmentTypeTag;
+
+	UPROPERTY( EditDefaultsOnly )
+	TObjectPtr<const UAttackPartInfoDataAsset> AttackPartInfo;
+};
+
+UCLASS()
 class PROJECTHP_API UEquipmentItemDataAsset : public UItemDataAsset
 {
 	GENERATED_BODY()
@@ -58,8 +72,8 @@ public:
 	UPROPERTY( EditDefaultsOnly, meta = ( Categories = "Equipment.Slot" ) )
 	FGameplayTag EquipSlotTag;
 
-	UPROPERTY( EditDefaultsOnly, meta = ( Categories = "Equipment.Type" ) )
-	FGameplayTag EquipmentTypeTag;
+	UPROPERTY( EditDefaultsOnly )
+	TObjectPtr<const UEquipmentItemTypeInfoDataAsset> EquipmentItemTypeInfo;
 
 	UPROPERTY( EditDefaultsOnly )
 	FEquipmentMeshInfo MeshInfo;

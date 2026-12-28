@@ -14,7 +14,6 @@ struct FEquippedInfo
 {
 	GENERATED_BODY()
 
-	UPROPERTY()
 	FGameplayTag SlotTag;
 
 	UPROPERTY()
@@ -38,14 +37,13 @@ public:
 	bool Unequip( const UEquipmentItemDataAsset* EquipmentItemDataAsset );
 	bool CheckEquipable( const UEquipmentItemDataAsset* EquipmentItemDataAsset ) const;
 	bool CheckEquippedType( const FGameplayTag& EquipmentTypeTag ) const;
-	const UEquipmentItemDataAsset* FindEquipmentBySlot( const FGameplayTag& SlotTag ) const;
+	const FEquippedInfo* FindEquippedInfo( const FGameplayTag& SlotTag ) const;
 
 protected:
 	virtual void InitializeComponent() override;
 
 private:
 	FEquippedInfo* FindEquippedInfo( const FGameplayTag& SlotTag );
-	const FEquippedInfo* FindEquippedInfo( const FGameplayTag& SlotTag ) const;
 
 	void Equip_AddEquipmentTypeTag( const UEquipmentItemDataAsset* EquipmentItemDataAsset );
 	void Unequip_RemoveEquipmentTypeTag( const UEquipmentItemDataAsset* EquipmentItemDataAsset );

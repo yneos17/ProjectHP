@@ -57,11 +57,17 @@ bool UEquipmentActorComponent::CheckEquipable( const UEquipmentItemDataAsset* Eq
 	if( CharacterEquipmentInfo == nullptr || EquipmentItemDataAsset == nullptr || FindEquippedInfo( EquipmentItemDataAsset->EquipSlotTag ) == nullptr )
 		return false;
 
+	if( EquipmentItemDataAsset->EquipmentItemTypeInfo == nullptr )
+	{
+		MJ_ASSERT_DEV( "김민진", false, "[%#]의 EquipmentItemTypeInfo가 없습니다.", EquipmentItemDataAsset->GetName() );
+		return false;
+	}
+
 	//MJTODO : Inventory가 생기면 Main+Sub 갯수에 맞게 해제가 가능한지 체크 필요
 
 	for( const FGameplayTag& UsableEquipmentType : CharacterEquipmentInfo->UsableEquipmentTypeList )
 	{
-		if( EquipmentItemDataAsset->EquipmentTypeTag.MatchesTag( UsableEquipmentType ) )
+		if( EquipmentItemDataAsset->EquipmentItemTypeInfo->EquipmentTypeTag.MatchesTag( UsableEquipmentType ) )
 			return true;
 	}
 
@@ -72,17 +78,11 @@ bool UEquipmentActorComponent::CheckEquippedType( const FGameplayTag& EquipmentT
 {
 	for( const FEquippedInfo& EquippedInfo : EquippedInfoList )
 	{
-		if( EquippedInfo.EquipmentItemDataAsset != nullptr && EquippedInfo.EquipmentItemDataAsset->EquipmentTypeTag.MatchesTag( EquipmentTypeTag ) )
+		if( EquippedInfo.EquipmentItemDataAsset != nullptr && EquippedInfo.EquipmentItemDataAsset->EquipmentItemTypeInfo->EquipmentTypeTag.MatchesTag( EquipmentTypeTag ) )
 			return true;
 	}
 
 	return false;
-}
-
-const UEquipmentItemDataAsset* UEquipmentActorComponent::FindEquipmentBySlot( const FGameplayTag& SlotTag ) const
-{
-	const FEquippedInfo* EquippedInfo = FindEquippedInfo( SlotTag );
-	return EquippedInfo != nullptr ? EquippedInfo->EquipmentItemDataAsset : nullptr;
 }
 
 void UEquipmentActorComponent::InitializeComponent()
@@ -128,7 +128,7 @@ void UEquipmentActorComponent::Equip_AddEquipmentTypeTag( const UEquipmentItemDa
 	if( AbilitySystemComponent == nullptr )
 		return;
 
-	AbilitySystemComponent->AddLooseGameplayTag( EquipmentItemDataAsset->EquipmentTypeTag );
+	AbilitySystemComponent->AddLooseGameplayTag( EquipmentItemDataAsset->EquipmentItemTypeInfo->EquipmentTypeTag );
 }
 
 void UEquipmentActorComponent::Unequip_RemoveEquipmentTypeTag( const UEquipmentItemDataAsset* EquipmentItemDataAsset )
@@ -138,7 +138,7 @@ void UEquipmentActorComponent::Unequip_RemoveEquipmentTypeTag( const UEquipmentI
 	if( AbilitySystemComponent == nullptr )
 		return;
 
-	AbilitySystemComponent->RemoveLooseGameplayTag( EquipmentItemDataAsset->EquipmentTypeTag );
+	AbilitySystemComponent->RemoveLooseGameplayTag( EquipmentItemDataAsset->EquipmentItemTypeInfo->EquipmentTypeTag );
 }
 
 void UEquipmentActorComponent::Equip_ApplyStatEffect( FEquippedInfo& EquippedInfo )
